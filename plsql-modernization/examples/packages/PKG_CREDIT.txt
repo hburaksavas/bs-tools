@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.0",
+  "package": {
+    "owner": "DEMO",
+    "name": "PKG_CREDIT"
+  },
+  "analyzedAt": "2026-12-02T00:00:00Z",
+  "status": "PARTIAL",
+  "sources": [
+    {
+      "id": "body",
+      "path": "PKG_CREDIT.pkb",
+      "kind": "BODY",
+      "sha256": "bef3bc46942b67c76a51222e4acbdc0dcdc431b68abad5503c1c2b77526c926c",
+      "lineCount": 8
+    }
+  ],
+  "scope": "Sentetik MVP örneği; yalnız body, spec ve DDL yok.",
+  "summary": "Envanter zincirini göstermek için sentetik örnek.",
+  "routines": [
+    {
+      "id": "RUN(VARCHAR2)",
+      "name": "RUN",
+      "kind": "PROCEDURE",
+      "visibility": "PRIVATE",
+      "parameters": [
+        {
+          "name": "p_message",
+          "mode": "IN",
+          "dataType": "VARCHAR2",
+          "defaultExpression": null
+        }
+      ],
+      "returnType": null,
+      "findingIds": [
+        "F1"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "category": "DEPENDENCY",
+      "statement": "PKG_AUDIT.RUN çağrılır.",
+      "classification": "FACT",
+      "method": "SOURCE_REVIEW",
+      "confidence": "HIGH",
+      "uncertainty": "",
+      "evidence": [
+        {
+          "sourceId": "body",
+          "startLine": 5,
+          "endLine": 5,
+          "excerpt": "DEMO.PKG_AUDIT.RUN(p_message);"
+        }
+      ],
+      "routine": "RUN(VARCHAR2)",
+      "object": "DEMO.PKG_AUDIT",
+      "column": null,
+      "usage": [
+        "CALL"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "D1",
+      "from": "DEMO.PKG_CREDIT",
+      "to": "DEMO.PKG_AUDIT",
+      "targetExpression": "DEMO.PKG_AUDIT.RUN",
+      "kind": "CALL",
+      "resolution": "RESOLVED",
+      "findingIds": [
+        "F1"
+      ]
+    }
+  ],
+  "unknowns": [
+    "Spec ve DDL sağlanmadı; public sözleşme, tablo yapısı ve runtime davranışı doğrulanmadı."
+  ]
+}

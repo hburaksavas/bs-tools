@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "owner",
+        "name"
+      ]
+    },
+    "analyzedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "PARTIAL",
+        "REVIEWED"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "SPEC",
+              "BODY",
+              "DDL",
+              "METADATA"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "lineCount": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "kind",
+          "sha256",
+          "lineCount"
+        ]
+      },
+      "minItems": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "routines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "PROCEDURE",
+              "FUNCTION"
+            ]
+          },
+          "visibility": {
+            "enum": [
+              "PUBLIC",
+              "PRIVATE"
+            ]
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mode": {
+                  "enum": [
+                    "IN",
+                    "OUT",
+                    "IN OUT"
+                  ]
+                },
+                "dataType": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "defaultExpression": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "mode",
+                "dataType",
+                "defaultExpression"
+              ]
+            }
+          },
+          "returnType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "visibility",
+          "parameters",
+          "returnType",
+          "findingIds"
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "PACKAGE",
+              "ROUTINE",
+              "TABLE",
+              "COLUMN",
+              "BUSINESS_RULE",
+              "DEPENDENCY",
+              "TRANSACTION",
+              "MODERNIZATION"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classification": {
+            "enum": [
+              "FACT",
+              "INFERENCE"
+            ]
+          },
+          "method": {
+            "enum": [
+              "SOURCE_REVIEW",
+              "ORACLE_METADATA",
+              "PARSER"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ]
+          },
+          "uncertainty": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "startLine": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "endLine": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "excerpt": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "sourceId",
+                "startLine",
+                "endLine",
+                "excerpt"
+              ]
+            },
+            "minItems": 1
+          },
+          "routine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "object": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "SELECT",
+                "INSERT",
+                "UPDATE",
+                "DELETE",
+                "MERGE",
+                "FILTER",
+                "JOIN",
+                "CALCULATION",
+                "ORDER",
+                "GROUP",
+                "RETURN",
+                "CALL",
+                "LOCK",
+                "OTHER"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "statement",
+          "classification",
+          "method",
+          "confidence",
+          "uncertainty",
+          "evidence",
+          "routine",
+          "object",
+          "column",
+          "usage"
+        ]
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "dependency.schema.txt"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "package",
+    "analyzedAt",
+    "status",
+    "sources",
+    "scope",
+    "summary",
+    "routines",
+    "findings",
+    "dependencies",
+    "unknowns"
+  ]
+}

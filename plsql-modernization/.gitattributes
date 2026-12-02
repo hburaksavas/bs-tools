@@ -1,0 +1,2 @@
+# Source hashes in analyses must survive checkout on every platform.
+examples/sources/* -text
