@@ -6,3 +6,7 @@
 	path = swagger-ui-studio
 	url = https://github.com/hburaksavas/bs-tools.git
 	branch = project/swagger-ui-studio
+[submodule "mirage"]
+	path = mirage
+	url = https://github.com/hburaksavas/bs-tools.git
+	branch = project/mirage
