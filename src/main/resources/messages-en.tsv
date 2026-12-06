@@ -1,0 +1,190 @@
+Tüm uygulamalar	All apps
+Favoriler	Favorites
+Çalışanlar	Running
+Java kurulumları	Java runtimes
+JVM süreçleri	JVM processes
+Uygulama kütüphanesi	App library
+Görünüm ve dil	Appearance & language
+Klasörler	Folders
+Apps klasörü	Apps folder
+Veri klasörü	Data folder
+Dil	Language
+Tema	Theme
+Açık	Light
+Koyu	Dark
++  JAR ekle	+  Add JAR
+Ada göre	Name
+Son kullanılan	Recent
+Bir uygulama seçin	Select an app
+Başlamak için JAR ekleyin	Add a JAR to get started
+Bir uygulama seçin veya JAR ekleyin.	Select an app or add a JAR.
+İlk uygulamanızı ekleyin	Add your first app
+Uygulama bulunamadı	No apps found
+Bir JAR dosyasını bu alana sürükleyin	Drop a JAR file here
+Aramayı veya filtreyi değiştirin	Try another search or filter
+Uygulama adı veya dosya yoluyla ara…	Search apps or file paths…
+Ad veya dosya yoluna göre ara	Search by name or file path
+Çalıştır	Run
+Durdur	Stop
+Ayarlar	Settings
+Favoriye ekle	Add to favorites
+Favorilerden çıkar	Remove from favorites
+Log dosyası	Log file
+Özet	Overview
+Çıktı	Output
+Teknik	Details
+Genel bakış	Overview
+Canlı çıktı	Live output
+Durum	Status
+Kaynak	Source
+Java gereksinimi	Java requirement
+Java seçimi	Java selection
+JAR dosyası	JAR file
+Çalışma klasörü	Working directory
+JVM seçenekleri	JVM options
+Uygulama argümanları	App arguments
+Son çalıştırma	Last run
+Analiz notu	Analysis note
+Çalıştırılan Java	Java used
+Belirlenemedi	Unavailable
+Henüz çalıştırılmadı	Never launched
+Otomatik	Automatic
+Otomatik seçim	Automatic selection
+Özel kurulum	Custom runtime
+Sürüm analizi bekleniyor	Checking Java version
+Bytecode analizi · bağımlılıklar ayrıca sürüm gerektirebilir	Bytecode estimate; dependencies may require another version
+Başlatılmaya hazır	Ready to launch
+Başlatılıyor…	Starting…
+Başlatılıyor	Starting
+Çalışıyor	Running
+Kaynak yok	Source unavailable
+çalışıyor	running
+uygulama ·	apps ·
+Favori uygulama	Favorite app
+JAR uygulaması	JAR app
+otomatik eşitleme	auto sync
+Ayrıntılar	Details
+Hata ·	Error ·
+Hazır	Ready
+Tamamlandı · çıkış kodu	Finished · exit code
+Apps kaynağı kullanılamıyor	Apps source unavailable
+Apps kaynağı kaldırıldı / geçersiz · süreç takip ediliyor	Apps source unavailable; process is still tracked
+Java kurulumları aranıyor…	Scanning Java runtimes…
+Java kurulumu hazır	Java runtimes ready
+Yeniden tara	Rescan
++ Java kurulumu ekle	+ Add Java runtime
+KULLANILABİLİR	AVAILABLE
+Java bulunamadı. Bir kurulum ekleyin.	No Java runtimes found. Add a runtime.
+Otomatik seçim, JAR için yeterli en düşük Java sürümünü kullanır. Kurulumlar indirilmez.	Automatic mode selects the lowest compatible installed Java version.
+Çalıştırma ayarları	Launch settings
+Uygulama adı	App name
+Java · boş bırakılırsa otomatik	Java · leave blank for automatic
+Java seç	Choose Java
+Gözat	Browse
+UYGULAMA AYARLARI	APP SETTINGS
+Başlatmayı özelleştir	Launch settings
+Değişiklikler sonraki çalıştırmada uygulanır.	Changes apply to the next launch.
+Vazgeç	Cancel
+Değişiklikleri kaydet	Save changes
+Uygulama adı boş olamaz.	App name is required.
+Çalışma klasörü bulunamadı.	Working directory not found.
+Java executable bulunamadı.	Java executable not found.
+Dosya konumunu aç	Open file location
+JAR'ı yeniden analiz et	Analyze JAR again
+Kısayolu kaldır	Remove shortcut
+Henüz bir çalıştırma yok.	No runs yet.
+Uygulamayı çalıştırdığınızda çıktı burada görünecek.	Output will appear here when the app runs.
+Log yükleniyor…	Loading log…
+Log okunamadı	Cannot read log
+Son 128 KB gösteriliyor	Showing last 128 KB
+İşlem tamamlanamadı	Operation failed
+kütüphaneye eklendi	added to library
+zaten çalışıyor	is already running
+başlatılıyor…	starting…
+tamamlandı · çıkış kodu	finished · exit code
+durduruluyor…	stopping…
+Java taraması tamamlandıktan sonra tekrar deneyin	Wait until the Java scan finishes
+Süreçler henüz taranmadı	Processes not scanned yet
+PID, uygulama veya Java yoluyla ara…	Search PID, app or Java path…
+PID, uygulama, Java yolu veya komut satırına göre ara	Search PID, app, Java path or command line
+Otomatik yenile	Auto refresh
+Yenile	Refresh
+Uygulama	Application
+RAM (MiB)	RAM (MiB)
+CPU (sn)	CPU (sec)
+JVM ayrıntıları	JVM details
+Süreç	Process
+Komut satırı	Command line
+Komut satırını kopyala	Copy command line
+Bu Starter	This Starter
+Starter ile	Managed
+Harici	External
+Erişilemiyor	Unavailable
+Listeden bir JVM seçin.\n\nStarter dışında başlatılan java.exe ve javaw.exe süreçleri de burada görünür.	Select a JVM from the list.
+Komut satırına erişilemiyor.	Command line is unavailable.
+PID / ÜST SÜREÇ	PID / PARENT PID
+KAYNAK	SOURCE
+BAŞLANGIÇ	STARTED
+ÇALIŞMA SÜRESİ	UPTIME
+BELLEK (ÇALIŞMA KÜMESİ)	MEMORY (WORKING SET)
+TOPLAM CPU SÜRESİ	TOTAL CPU TIME
+Windows JVM süreçleri okunuyor…	Reading Windows JVM processes…
+Son güncelleme:	Updated:
+harici süreç	external processes
+toplam çalışma kümesi	total working set
+Salt okunur	Read only
+Güncellenemedi	Refresh failed
+Önceki veriler korunuyor	Previous data retained
+RAM süreç belleğidir; heap değildir. CPU toplam işlemci süresidir.	RAM is process memory, not heap. CPU is cumulative processor time.
+JAR Starter'ı aç	Open JAR Starter
+Recent · Son eklenenler	Recent · Recently added
+Çıkış	Quit
+Çalışan uygulama yok	No running apps
+uygulama çalışıyor / başlatılıyor	apps running / starting
+Henüz favori yok	No favorites yet
+Henüz JAR eklenmedi	No JARs added yet
+Apps klasörü taranıyor…	Scanning apps folder…
+uygulama · 5 sn aralıkla eşitleniyor	apps · sync every 5 seconds
+klasörde sorun	folder errors
+Apps eşitlemesi yapılamadı · Önceki liste korundu	Apps sync failed; previous list retained
+KÜTÜPHANE	LIBRARY
+JAVA APP WORKSPACE	JAVA APP WORKSPACE
+Uygulamayı durdur	Stop app
+Starter'dan çık	Quit Starter
+Kaydedilmemiş veriler kaybolabilir.	Unsaved changes may be lost.
+durdurulsun mu?	stop this app?
+Çalışan uygulamalar açık kalacak. JAR Starter tamamen kapatılsın mı?	Running apps will stay open. Quit JAR Starter?
+Kısayolu kaldırmadan önce çalışan uygulamayı durdurun.	Stop the app before removing its shortcut.
+Sistem tepsisi kullanılamıyor; pencere normal kapanacak.	System tray is unavailable; closing the window will quit.
+Yeniden başlatma gerekmez.	No restart required.
+Otomatik Java seçimi	Automatic Java selection
+Uygulamalarında ara…	Search your apps…
+Java executable seçin (java.exe / java)	Choose Java executable (java.exe / java)
+Java uygulaması (*.jar)	Java application (*.jar)
+Bir .jar dosyası seçin:	Choose a .jar file:
+Bu uygulama apps klasöründen eşitleniyor. Kaldırmak için ilgili uygulama klasörünü apps dışına taşıyın veya silin.	This app is synced from the apps folder. Move or remove its folder to remove the app.
+kütüphaneden kaldırılsın mı? JAR dosyası korunur.	remove from library? The JAR file will be kept.
+JAR dosyası bulunamadı	JAR file not found
+Uygulamanın apps kaynağı kullanılamıyor; klasör ve app.properties dosyasını kontrol edin.	The app source is unavailable. Check its folder and app.properties.
+En az Java	Requires Java
+ gerekli. Java kurulumları bölümünden uygun bir kurulum ekleyin.	. Add a compatible runtime in Java runtimes.
+Seçilen Java	Selected Java
+, gereken alt sınır Java	, minimum required Java
+Dosya açma bu ortamda desteklenmiyor.	Opening files is not supported in this environment.
+JAR manifestinde Main-Class bulunamadı. Bu dosya doğrudan çalıştırılamıyor.	No Main-Class in the manifest. This JAR cannot be launched directly.
+Geçersiz class:	Invalid class:
+Preview class içeriyor; bu ilk sürüm preview bytecode çalıştırmayı desteklemiyor.	Preview bytecode is not supported.
+Java yanıt vermedi	Java did not respond
+Java sürümü okunamadı:	Cannot read Java version:
+Argümanlarda kapatılmamış tırnak var.	Unclosed quote in arguments.
+app.properties klasör dışına çıkamaz.	app.properties must stay inside the app folder.
+Tek bir JAR bulunmalı veya app.properties içinde jar belirtilmeli.	Include one JAR or specify jar in app.properties.
+Apps yolları uygulama klasörüne göre göreli olmalı.	Apps paths must be relative to the app folder.
+Yol uygulama klasörünün dışına çıkamaz.	Paths must stay inside the app folder.
+Bağlantı uygulama klasörünün dışına çıkamaz.	Links must stay inside the app folder.
+Bu panel Windows süreç bilgilerini kullanır.	This panel requires Windows process information.
+Windows PowerShell yolu bulunamadı.	Windows PowerShell was not found.
+Süreç sorgusu zaman aşımına uğradı. Yenilemeyi deneyin.	Process query timed out. Try refreshing.
+Windows süreç bilgileri okunamadı. CIM / PowerShell erişimini kontrol edin.	Cannot read Windows process information. Check CIM / PowerShell access.
+Windows süreç yanıtı çözümlenemedi.	Cannot parse Windows process information.
+uygulama	apps
