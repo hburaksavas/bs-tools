@@ -10,3 +10,7 @@
 	path = mirage
 	url = https://github.com/hburaksavas/bs-tools.git
 	branch = project/mirage
+[submodule "jar-starter"]
+	path = jar-starter
+	url = https://github.com/hburaksavas/bs-tools.git
+	branch = project/jar-starter
