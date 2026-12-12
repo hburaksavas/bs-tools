@@ -97,8 +97,12 @@
 #brsvs-theme-effects.organic.gulls .mote { background:none; border-radius:0; height:9px; }
 #brsvs-theme-effects.gulls .mote::before,#brsvs-theme-effects.gulls .mote::after { content:''; position:absolute; top:0; width:55%; height:65%; border-top:2px solid var(--st-snow); border-radius:80% 90% 0 0; transform-origin:100% 90%; animation:brsvs-gull-wing var(--wing-duration) ease-in-out infinite; animation-delay:var(--wing-phase); }
 #brsvs-theme-effects.gulls .mote::before { left:0; }
-#brsvs-theme-effects.gulls .mote::after { right:0; transform-origin:0 90%; animation-direction:reverse; }
-@keyframes brsvs-gull-wing { 0%,65%,100% { transform:rotate(8deg) scaleY(.65); } 25% { transform:rotate(-14deg) scaleY(1.1); } 40% { transform:rotate(3deg) scaleY(.8); } }
+#brsvs-theme-effects.gulls .mote::after { right:0; transform-origin:0 90%; --wing-sign:-1; }
+@keyframes brsvs-gull-wing {
+  0%,40%,100% { transform:rotate(calc(6deg * var(--wing-sign,1))) scaleY(.7); }
+  10%,30% { transform:rotate(calc(-18deg * var(--wing-sign,1))) scaleY(1.1); }
+  20% { transform:rotate(calc(12deg * var(--wing-sign,1))) scaleY(.6); }
+}
 .brsvs-response-fx.ferry { overflow:hidden; }
 .brsvs-response-fx.ferry::before { inset:auto 0 0; height:3px; border:0; border-radius:0; background:repeating-linear-gradient(90deg,transparent 0 12px,var(--fx-color) 13px 30px,transparent 31px 45px); opacity:.35; animation:brsvs-ferry-water 2s linear infinite; }
 .brsvs-response-fx.ferry .ferry-boat { position:absolute; display:block; left:-75px; bottom:5px; width:62px; height:30px; color:var(--fx-color); animation:brsvs-ferry-sail 2.6s linear infinite; }
@@ -116,11 +120,16 @@
 
 /* Ocean: travelling highlights and two slow wave fronts, kept at the horizon. */
 #brsvs-theme-effects.organic.ocean .mote { height:2px; border-radius:50%; background:linear-gradient(90deg,transparent,#b9f3f8,transparent); box-shadow:0 0 8px #75d9df44; }
+#brsvs-theme-effects.organic.ocean .mote.bubble {
+  height:var(--mote-size); box-sizing:border-box; border:1px solid #a9eff6ad;
+  background:radial-gradient(circle at 30% 28%,#e7ffff 10%,transparent 28%);
+  box-shadow:inset -1px -1px 2px #75d9df55;
+}
 #brsvs-theme-effects.organic.ocean::before,#brsvs-theme-effects.organic.ocean::after { content:''; position:absolute; left:-15%; bottom:-7vh; width:130%; height:19vh; border-top:2px solid #75d9df44; border-radius:48% 52% 0 0; background:linear-gradient(#75d9df0b,transparent); animation:brsvs-sea-swell 13s ease-in-out infinite alternate; }
 #brsvs-theme-effects.organic.ocean::after { bottom:-11vh; height:22vh; animation-duration:19s; animation-delay:-7s; animation-direction:alternate-reverse; }
 @keyframes brsvs-sea-swell { from { transform:translate(-3%,12px) rotate(-2deg); } to { transform:translate(3%,-8px) rotate(2deg); } }
 /* Winter: nearby crystalline flakes among fine, distant snow. */
-#brsvs-theme-effects.organic.snow span:nth-child(5n) .mote { width:calc(var(--mote-size)*2); height:calc(var(--mote-size)*2); border-radius:0; background:#dff8ff; clip-path:polygon(45% 0,55% 0,57% 32%,80% 12%,88% 20%,68% 43%,100% 45%,100% 55%,68% 57%,88% 80%,80% 88%,57% 68%,55% 100%,45% 100%,43% 68%,20% 88%,12% 80%,32% 57%,0 55%,0 45%,32% 43%,12% 20%,20% 12%,43% 32%); }
+#brsvs-theme-effects.organic.snow .mote.crystal { width:calc(var(--mote-size)*2); height:calc(var(--mote-size)*2); border-radius:0; background:#dff8ff; clip-path:polygon(45% 0,55% 0,57% 32%,80% 12%,88% 20%,68% 43%,100% 45%,100% 55%,68% 57%,88% 80%,80% 88%,57% 68%,55% 100%,45% 100%,43% 68%,20% 88%,12% 80%,32% 57%,0 55%,0 45%,32% 43%,12% 20%,20% 12%,43% 32%); }
 #brsvs-theme-effects.snow::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 85% 0,#83d7ef0d,transparent 55%); }
 /* Sakura: asymmetric notched petals, soft rose shadows and varied tones. */
 #brsvs-theme-effects.organic.petals .mote { border-radius:75% 30% 70% 35%; clip-path:polygon(50% 10%,65% 0,88% 12%,100% 40%,85% 73%,30% 100%,5% 70%,0 38%,18% 10%,35% 0); background:linear-gradient(135deg,#ffe8f0,#d87c9e); box-shadow:inset 1px 1px 2px #fff8; }

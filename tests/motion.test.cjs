@@ -32,8 +32,8 @@ test('mount cancels old animations and pauses when the document is hidden', t =>
   w.Element.prototype.animate = function (frames, options) { const a = { frames, options, currentTime: 0, cancelled: false, paused: false, pause() { this.paused = true; }, play() { this.paused = false; }, cancel() { this.cancelled = true; } }; calls.push(a); return a; };
   w.eval(fs.readFileSync(require.resolve('../motion.js'), 'utf8'));
   const cleanup = w.SwaggerStudioMotion.mount(w.document.getElementById('layer'), 'leaves', 12);
-  assert.equal(calls.length, 24); assert.equal(w.document.querySelectorAll('.mote').length, 12);
-  assert.ok(new Set(calls.filter((_,i) => i % 2 === 0).map(a => a.currentTime)).size > 1);
+  assert.equal(calls.length, 36); assert.equal(w.document.querySelectorAll('.mote').length, 12);
+  assert.ok(new Set(calls.filter((_,i) => i % 3 === 0).map(a => a.currentTime)).size > 1);
   hidden = true; w.document.dispatchEvent(new w.Event('visibilitychange')); assert.ok(calls.every(a => a.paused));
   cleanup(); assert.ok(calls.every(a => a.cancelled));
 });
@@ -74,4 +74,64 @@ test('cinema ambient paths distinguish code columns, low sand and radial star tr
   assert.ok(sand.frames.every(frame => coords(frame)[1] > 60));
   const distance = frame => Math.hypot(coords(frame)[0] - 50, coords(frame)[1] - 42);
   assert.ok(distance(star.frames.at(-1)) > distance(star.frames[0]) * 10);
+});
+
+test('ocean mixes four rising bubbles into the existing fourteen particles', t => {
+  const dom = new JSDOM('<div></div>', { runScripts: 'outside-only', pretendToBeVisual: true });
+  t.after(() => dom.window.close());
+  const w = dom.window, layer = w.document.querySelector('div');
+  w.Element.prototype.animate = function (frames) {
+    this.frames = frames;
+    return { cancel() {} };
+  };
+  w.eval(fs.readFileSync(require.resolve('../motion.js'), 'utf8'));
+  const cleanup = w.SwaggerStudioMotion.mount(layer, 'ocean', 14);
+  assert.equal(layer.children.length, 14);
+  const bubbles = layer.querySelectorAll('.bubble');
+  assert.equal(bubbles.length, 4);
+  for (const bubble of bubbles) {
+    const frames = bubble.parentElement.frames;
+    const heights = frames.map(f => Number(f.transform.match(/,([\d.]+)vh/)[1]));
+    assert.ok(heights.every((y, i) => y >= 50 && (!i || y < heights[i - 1])));
+    assert.ok(frames[0].opacity === 0 && frames[12].opacity > .05 && frames.at(-1).opacity < .001);
+  }
+  cleanup();
+});
+
+test('seasonal motion separates synchronized gusts, flock paths and crystal rotation', t => {
+  const dom = new JSDOM('<div></div>', { runScripts: 'outside-only', pretendToBeVisual: true });
+  t.after(() => dom.window.close());
+  const w = dom.window, layer = w.document.querySelector('div');
+  w.Element.prototype.animate = function (frames, options) {
+    (this.tracks ??= []).push({ frames, options });
+    return { cancel() {} };
+  };
+  w.eval(fs.readFileSync(require.resolve('../motion.js'), 'utf8'));
+  for (const effect of ['leaves', 'petals', 'gulls', 'snow']) {
+    layer.replaceChildren();
+    const cleanup = w.SwaggerStudioMotion.mount(layer, effect, 9);
+    const shapes = [...layer.querySelectorAll('.mote')];
+    if (effect === 'snow') {
+      assert.deepEqual(shapes.filter(s => s.tracks), [shapes[4]]);
+      assert.match(shapes[4].tracks[0].frames.at(-1).transform, /-?360deg/);
+    } else if (effect === 'gulls') {
+      const paths = shapes.map(s => s.parentElement.tracks[0].frames);
+      assert.equal(new Set(paths).size, 3);
+      shapes.forEach((s, i) => {
+        const leader = i - i % 3;
+        assert.equal(paths[i], paths[leader]);
+        const delay = bird => parseFloat(bird.style.getPropertyValue('--wing-phase'));
+        assert.ok(Math.abs(delay(s) - delay(shapes[leader]) - i % 3 * 300) < .001);
+      });
+    } else {
+      for (const shape of shapes) {
+        const [gust, tumble] = shape.tracks;
+        assert.equal(gust.options.duration, 18000);
+        assert.ok(parseFloat(gust.frames[1].translate) > 0);
+        assert.equal(gust.frames[0].translate, gust.frames.at(-1).translate);
+        assert.match(tumble.frames[0].transform, /rotateX/);
+      }
+    }
+    cleanup();
+  }
 });

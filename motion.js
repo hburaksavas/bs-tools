@@ -7,12 +7,12 @@
     const rain = effect === 'rain' || effect === 'rain-heavy', rising = effect === 'embers';
     const bird = effect === 'gulls', direction = random() > .5 ? 1 : -1;
     const code = effect === 'code-rain', sand = effect === 'desert', star = effect === 'starfield';
-    const water = effect === 'ocean';
+    const water = effect === 'ocean', bubble = effect === 'bubble';
     const drifting = effect === 'dust', floating = effect === 'fireflies';
-    const baseDuration = rain ? range(random, 900, 1700) : rising ? range(random, 10000, 20000) : range(random, 15000, 32000);
+    const baseDuration = bubble ? range(random, 7500, 12000) : rain ? range(random, 900, 1700) : rising ? range(random, 10000, 20000) : range(random, 15000, 32000);
     const duration = baseDuration / (.55 + depth * .65), sway = rain ? 0 : range(random, 2, 9) * depth;
     const alpha = rain ? range(random, .08, .2) : range(random, .18, .45) * depth;
-    const size = water ? range(random, 20, 65) : bird ? range(random, 14, 28) * depth : (effect === 'snow' ? range(random, 2, 5) : effect === 'leaves' || effect === 'petals' ? range(random, 7, 15) : range(random, 2, 4)) * (.5 + depth * .65);
+    const size = bubble ? 2 + depth * 6 : water ? range(random, 20, 65) : bird ? range(random, 14, 28) * depth : (effect === 'snow' ? range(random, 2, 5) : effect === 'leaves' || effect === 'petals' ? range(random, 7, 15) : range(random, 2, 4)) * (.5 + depth * .65);
     const centerY = range(random, 10, 95), centerX = range(random, 2, 98);
     const frames = [];
     for (let i = 0; i <= 24; i++) {
@@ -28,31 +28,62 @@
       if (star) { const angle = wave; const radius = 5 + 65 * p; x = 50 + Math.cos(angle) * radius; y = 42 + Math.sin(angle) * radius; }
       if (effect === 'snow') x += Math.sin(wave + p * 4) * 5 * depth + Math.sin(p * Math.PI) * wind;
       if (effect === 'petals') { x += Math.sin(wave + p * 5) * 12 * depth; y += Math.sin(wave + p * 10) * 5 * depth; }
+      if (bubble) {
+        x = centerX + Math.sin(wave + p * 12) * depth * 1.6 + wind * p * .2;
+        y = 102 - (28 + depth * 24) * p;
+      }
       if (water) { x = centerX + Math.sin(wave + p * Math.PI * 2) * 7; y = 65 + centerY * .32 + Math.cos(wave + p * Math.PI * 2) * 2; }
       if (bird) { x = direction === 1 ? -12 + 124 * p : 112 - 124 * p; y = centerY * .55 + 6 + Math.sin(wave + p * 6) * (3 + depth * 5); }
-      frames.push({ offset: p, transform: `translate3d(${x.toFixed(3)}vw,${y.toFixed(3)}vh,0)`, opacity: water ? alpha * Math.sin(p * Math.PI) ** 2 : floating ? alpha * (.15 + .85 * Math.sin(p * Math.PI) ** 2) : alpha * envelope });
+      frames.push({ offset: p, transform: `translate3d(${x.toFixed(3)}vw,${y.toFixed(3)}vh,0)`, opacity: water || bubble ? alpha * Math.sin(p * Math.PI) ** 2 : floating ? alpha * (.15 + .85 * Math.sin(p * Math.PI) ** 2) : alpha * envelope });
     }
-    return { frames, duration, phase, size, depth, spin: range(random, -160, 160), spinDuration: range(random, 6000, 16000), length: range(random, 16, effect === 'rain-heavy' ? 75 : 42), angle: wave, color: Math.floor(random() * 4) };
+    return { frames, duration, phase, size, depth, direction, spin: range(random, -160, 160), spinDuration: range(random, 6000, 16000), length: range(random, 16, effect === 'rain-heavy' ? 75 : 42), angle: wave, color: Math.floor(random() * 4) };
   }
   function rangeFixed(value, min, max) { return min + Math.abs(value) / 12 * (max - min); }
   const active = new Set();
   function mount(layer, effect, count) {
     if (!supported.has(effect) || !root.Element?.prototype.animate) return null;
     layer.classList.add('organic'); const animations = [];
+    let flock;
     for (let i = 0; i < count; i++) {
-      const model = particle(effect), carrier = root.document.createElement('span'), shape = root.document.createElement('i');
+      // Keep the ocean's particle budget fixed, including the bubbles.
+      const bubble = effect === 'ocean' && i % 4 === 1;
+      const slot = i % 3;
+      if (effect === 'gulls' && slot === 0) {
+        flock = { path: particle(effect), beat: range(Math.random, 4200, 5800), delay: -Math.random() * 4000 };
+      }
+      const model = flock?.path ?? particle(bubble ? 'bubble' : effect);
+      const carrier = root.document.createElement('span'), shape = root.document.createElement('i');
       if (effect === 'code-rain') { shape.textContent = Array.from({ length: 9 }, () => '01アイウエオカキクケコ'[Math.floor(Math.random() * 12)]).join('\n'); }
       shape.style.setProperty('--star-angle', `${model.angle}rad`);
       shape.className = `mote tone-${model.color}`;
+      if (bubble) shape.classList.add('bubble');
       shape.style.setProperty('--mote-size', `${model.size}px`); shape.style.setProperty('--streak-length', `${model.length}px`);
       shape.style.filter = `blur(${((1 - model.depth) * .65).toFixed(2)}px)`;
       carrier.append(shape); layer.append(carrier);
       const movement = carrier.animate(model.frames, { duration: model.duration, iterations: Infinity, easing: 'linear' }); movement.currentTime = model.phase * model.duration; animations.push(movement);
-      if (effect === 'gulls') {
-        shape.style.setProperty('--wing-duration', `${1800 + Math.random() * 1400}ms`);
-        shape.style.setProperty('--wing-phase', `${-Math.random() * 4000}ms`);
+      if (flock) {
+        // A shared flight path keeps the formation intact throughout the loop.
+        shape.style.left = slot ? `calc(${-model.direction * slot} * max(3vw, 32px))` : '0px';
+        shape.style.top = ['0px', '-18px', '16px'][slot];
+        shape.style.setProperty('--wing-duration', `${flock.beat}ms`);
+        shape.style.setProperty('--wing-phase', `${flock.delay + slot * 300}ms`);
+      }
+      if (effect === 'snow' && (i + 1) % 5 === 0) {
+        shape.classList.add('crystal');
+        const spin = shape.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${model.direction * 360}deg)` }],
+          { duration: model.spinDuration * 2, iterations: Infinity, easing: 'linear' });
+        spin.currentTime = model.phase * model.spinDuration * 2;
+        animations.push(spin);
       }
       if (effect === 'leaves' || effect === 'petals') {
+        // Translate independently of the tumble so the wind stays in screen coordinates.
+        const reach = effect === 'petals' ? 10 * model.depth : 14 * model.depth ** 2;
+        animations.push(shape.animate([
+          { translate: '0px 0px', easing: 'ease-in-out' },
+          { translate: `${reach}vw ${-reach * .3}vh`, offset: 1 / 6, easing: 'ease-out' },
+          { translate: '0px 0px', offset: .65 },
+          { translate: '0px 0px' }
+        ], { duration: 18000, iterations: Infinity, easing: 'linear' }));
         const turn = shape.animate([
           { transform: `rotate(${model.spin}deg) rotateX(20deg) rotateY(10deg)` },
           { transform: `rotate(${model.spin + 40}deg) rotateX(65deg) rotateY(-25deg)`, offset: .3 },
