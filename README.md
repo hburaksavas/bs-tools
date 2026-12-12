@@ -110,7 +110,7 @@ FilterRegistrationBean<MockHttpFilter> customerMockFilter(MockEngine engine, Obj
 }
 ```
 
-Filter sırası uygulamanın security yapılandırmasına bağlıdır. Eşleşen hedeflerde JSON body işlenir; HTTP eşleştirme girdisi `body`, `headers` ve `query` alanlarını taşır. Header anahtarları küçük harf, header/query değerleri liste şeklindedir. İlgili metot/path adayı yoksa request'e dokunulmaz. Koşul eşleşmezse okunan body controller'a tekrar sağlanır. İlgili hedefte geçersiz JSON için 400, body sınırı aşımında 413 dönülür. Multipart, form ve servlet nonblocking I/O bu sürümün kapsamı dışındadır.
+Filter sırası uygulamanın security yapılandırmasına bağlıdır. Eşleşen hedeflerde JSON body işlenir; HTTP eşleştirme girdisi `body`, `headers`, `query`, `path` ve `pathParams` alanlarını taşır. `pathParams`, kuralın path deseninde `/orders/{id}` gibi yazılan değişkenleri içerir (`$.pathParams.id`); MATCH ve yanıt şablonlarında kullanılabilir. Header anahtarları küçük harf, header/query değerleri liste şeklindedir. İlgili metot/path adayı yoksa request'e dokunulmaz. Koşul eşleşmezse okunan body controller'a tekrar sağlanır. İlgili hedefte geçersiz JSON için 400, body sınırı aşımında 413 dönülür. Multipart, form ve servlet nonblocking I/O bu sürümün kapsamı dışındadır.
 
 ## Feign
 
@@ -127,7 +127,7 @@ Programatik Feign için `.addCapability(new MockFeignCapability(...))` kullanıl
 
 ## Eşleştirme ve yanıt
 
-Hedefler tam isimle seçilir. HTTP path'lerinde Ant pattern kullanılır. Kurallar küçük PRIORITY önce, eşitlikte küçük ID önce sıralanır. Eşleşme yoksa veya aksiyon `PROCEED` ise gerçek akış devam eder. Bu sürümde ayrı bir unmatched=FAIL politikası yoktur.
+Hedefler tam isimle seçilir. HTTP path'lerinde Ant pattern kullanılır (`{id}` değişkenleri dahil). Desenin özgüllüğüne bakılmaz: `/orders/summary` ile `/orders/{id}` aynı çağrıya uyabilir, özel olana daha küçük PRIORITY verilmelidir. Kurallar küçük PRIORITY önce, eşitlikte küçük ID önce sıralanır. Eşleşme yoksa veya aksiyon `PROCEED` ise gerçek akış devam eder. Bu sürümde ayrı bir unmatched=FAIL politikası yoktur.
 
 ```json
 {"all":[

@@ -3,6 +3,7 @@ package com.brsvs.mirage.core;
 import com.brsvs.mirage.matching.Conditions;
 import com.brsvs.mirage.response.JsonResponseGenerator;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.util.AntPathMatcher;
 import java.util.*;
 
@@ -18,9 +19,12 @@ public final class MockEngine {
     public MockResult execute(Invocation call) {
         long start = System.nanoTime();
         Rule selected = null;
+        JsonNode input = call.input();
         try {
             for (Rule rule : cache.snapshot()) {
-                if (targets(rule, call) && conditions.matches(rule.content("MATCH"), call.input())) { selected = rule; break; }
+                if (!targets(rule, call)) continue;
+                JsonNode candidate = inputFor(rule, call);
+                if (conditions.matches(rule.content("MATCH"), candidate)) { selected = rule; input = candidate; break; }
             }
             if (selected == null || selected.action() == Rule.Action.PROCEED) {
                 log(call, selected, selected == null ? "NO_MATCH" : "REAL_CALL", start, null, null, null);
@@ -32,8 +36,8 @@ public final class MockEngine {
                 throw new MockException(ex.path("code").asText("MOCK_ERROR"), ex.path("message").asText("Mocked exception"));
             }
             String scope = selected.id() + ":" + selected.revision();
-            JsonNode body = generator.generate(selected.content("RESPONSE"), call.input(), selected.content("DATASET"), scope);
-            JsonNode headerNode = generator.generate(selected.content("HEADERS"), call.input(), selected.content("DATASET"), scope);
+            JsonNode body = generator.generate(selected.content("RESPONSE"), input, selected.content("DATASET"), scope);
+            JsonNode headerNode = generator.generate(selected.content("HEADERS"), input, selected.content("DATASET"), scope);
             Map<String, String> headers = new LinkedHashMap<>();
             if (headerNode.isObject()) headerNode.fields().forEachRemaining(e -> headers.put(e.getKey(), e.getValue().asText()));
             log(call, selected, "MOCK_RETURN", start, selected.httpStatus(), body, null);
@@ -51,6 +55,18 @@ public final class MockEngine {
         return cache.snapshot().stream().anyMatch(r -> r.targetType() == type && r.targetName().equals(target)
             && (r.httpMethod() == null || r.httpMethod().equalsIgnoreCase(method))
             && (r.pathPattern() == null || paths.match(r.pathPattern(), path)));
+    }
+    /**
+     * HTTP input as seen by MATCH and response templates: the adapter's body/headers/query plus the request path and
+     * the URI template variables of the rule's pattern, so /orders/{id} exposes $.pathParams.id.
+     */
+    private JsonNode inputFor(Rule r, Invocation c) {
+        if (c.type() == Invocation.TargetType.BEAN || !(c.input() instanceof ObjectNode original) || c.path() == null) return c.input();
+        ObjectNode input = original.deepCopy();
+        input.put("path", c.path());
+        ObjectNode params = input.putObject("pathParams");
+        if (r.pathPattern() != null) paths.extractUriTemplateVariables(r.pathPattern(), c.path()).forEach(params::put);
+        return input;
     }
     private boolean targets(Rule r, Invocation c) {
         if (r.targetType() != c.type() || !r.targetName().equals(c.target())) return false;

@@ -51,6 +51,22 @@ class EngineTest {
         JsonNode template = json("{\"$request\":\"$.missing\"}");
         assertThrows(IllegalArgumentException.class, () -> generator.generate(template, mapper.createObjectNode()));
     }
+    @Test void pathTemplateVariablesReachMatchAndResponse() throws Exception {
+        Map<String, JsonNode> content = new HashMap<>();
+        content.put("MATCH", json("{\"path\":\"$.pathParams.id\",\"operator\":\"NE\",\"value\":\"0\"}"));
+        content.put("RESPONSE", json("{\"id\":{\"$request\":\"$.pathParams.id\"},\"line\":{\"$request\":\"$.pathParams.line\"},\"path\":{\"$request\":\"$.path\"}}"));
+        Rule r = new Rule(1, 1, "R1", Invocation.TargetType.HTTP_IN, "orders", null, "GET", "/orders/{id}/lines/{line}", 1,
+            Rule.Action.RETURN, 200, 0, false, content);
+        try (RuleCache cache = new RuleCache(() -> List.of(r), conditions, generator)) {
+            cache.refresh();
+            MockEngine engine = new MockEngine(cache, conditions, generator, InvocationJournal.noop());
+            JsonNode in = json("{\"body\":null,\"headers\":{},\"query\":{}}");
+            MockResult hit = engine.execute(new Invocation(Invocation.TargetType.HTTP_IN, "orders", "GET", "/orders/42/lines/7", in, Map.of()));
+            assertEquals(json("{\"id\":\"42\",\"line\":\"7\",\"path\":\"/orders/42/lines/7\"}"), hit.body());
+            assertFalse(in.has("pathParams"), "adapter input is not modified");
+            assertFalse(engine.execute(new Invocation(Invocation.TargetType.HTTP_IN, "orders", "GET", "/orders/0/lines/7", in, Map.of())).mocked());
+        }
+    }
     @Test void priorityAndIdProduceStableSelection() throws Exception {
         try (RuleCache cache = new RuleCache(() -> {
             try { return List.of(rule(2, 10, null, "2"), rule(1, 10, null, "1"), rule(3, 20, null, "3")); }
