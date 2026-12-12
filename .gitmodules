@@ -14,3 +14,7 @@
 	path = jar-starter
 	url = https://github.com/hburaksavas/bs-tools.git
 	branch = project/jar-starter
+[submodule "mirage-manager"]
+	path = mirage-manager
+	url = https://github.com/hburaksavas/bs-tools.git
+	branch = project/mirage-manager
