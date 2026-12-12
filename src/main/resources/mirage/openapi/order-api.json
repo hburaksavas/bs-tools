@@ -1,0 +1,57 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Order API", "version": "2.0.1" },
+  "basePath": "/",
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Sipariş oluştur",
+        "parameters": [ { "in": "body", "name": "order", "required": true, "schema": { "$ref": "#/definitions/OrderRequest" } } ],
+        "responses": { "201": { "description": "Oluşturuldu", "schema": { "$ref": "#/definitions/Order" } } }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "Sipariş getir",
+        "parameters": [ { "in": "path", "name": "orderId", "required": true, "type": "string" } ],
+        "responses": {
+          "200": { "description": "Sipariş", "schema": { "$ref": "#/definitions/Order" } },
+          "404": { "description": "Bulunamadı" }
+        }
+      },
+      "delete": {
+        "operationId": "cancelOrder",
+        "summary": "Siparişi iptal et",
+        "parameters": [ { "in": "path", "name": "orderId", "required": true, "type": "string" } ],
+        "responses": { "204": { "description": "İptal edildi" } }
+      }
+    }
+  },
+  "definitions": {
+    "OrderRequest": {
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "lines": { "type": "array", "items": { "$ref": "#/definitions/Line" } }
+      }
+    },
+    "Order": {
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEW", "SHIPPED", "CANCELLED"] },
+        "lines": { "type": "array", "items": { "$ref": "#/definitions/Line" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Line": {
+      "type": "object",
+      "properties": { "sku": { "type": "string", "example": "SKU-1" }, "quantity": { "type": "integer", "minimum": 1 } }
+    }
+  }
+}
