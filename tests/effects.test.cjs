@@ -160,3 +160,32 @@ test('cinema themes render distinct execution scenes, preserve text and respect 
     assert.equal(reduced.node.querySelector('.cinema-scene'), null); reduced.remove();
   }
 });
+
+test('Bosphorus Execute keeps its ferry and clears shared feedback on cancellation, replacement and close', t => {
+  const w = setup(t);
+  w.Element.prototype.animate = () => ({ cancel() {}, pause() {}, play() {} });
+  w.SwaggerStudioTheme.set('bosphorus');
+  const fx = w.SwaggerStudioResponseEffects, target = w.document.getElementById('response');
+  const shore = w.document.querySelector('.istanbul-strait');
+  for (const [code, signal] of [[200, 'success'], [404, 'client'], [503, 'server'], [302, undefined]]) {
+    const run = fx.start(target);
+    const boat = run.node.querySelector('.ferry-boat');
+    assert.ok(run.node.querySelector('.ferry-pier'));
+    assert.equal(shore.dataset.execute, 'pending');
+    run.finish(code);
+    assert.equal(run.node.querySelector('.ferry-boat'), boat);
+    assert.equal(shore.dataset.execute, signal);
+  }
+  const cancelled = fx.start(target);
+  cancelled.finish(undefined, { name: 'AbortError' });
+  assert.equal(shore.dataset.execute, undefined);
+  const first = fx.start(target);
+  const second = fx.start(w.document.body);
+  first.finish(500);
+  assert.equal(shore.dataset.execute, 'pending');
+  second.finish(200);
+  first.remove();
+  assert.equal(shore.dataset.execute, 'success');
+  fx.clear();
+  assert.equal(shore.dataset.execute, undefined);
+});

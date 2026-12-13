@@ -105,16 +105,16 @@
 }
 .brsvs-response-fx.ferry { overflow:hidden; }
 .brsvs-response-fx.ferry::before { inset:auto 0 0; height:3px; border:0; border-radius:0; background:repeating-linear-gradient(90deg,transparent 0 12px,var(--fx-color) 13px 30px,transparent 31px 45px); opacity:.35; animation:brsvs-ferry-water 2s linear infinite; }
-.brsvs-response-fx.ferry .ferry-boat { position:absolute; display:block; left:-75px; bottom:5px; width:62px; height:30px; color:var(--fx-color); animation:brsvs-ferry-sail 2.6s linear infinite; }
+.brsvs-response-fx.ferry .ferry-boat { position:absolute; display:block; left:36px; bottom:5px; width:62px; height:30px; color:var(--fx-color); animation:brsvs-ferry-sail 3.2s ease-in-out both; }
 .ferry-boat::before { content:''; position:absolute; bottom:0; width:62px; height:12px; background:currentColor; clip-path:polygon(0 0,100% 0,84% 90%,22% 100%); }
 .ferry-boat::after { content:''; position:absolute; bottom:-3px; left:-22px; width:38px; height:3px; border-top:1px solid currentColor; border-radius:50%; opacity:.5; }
 .ferry-boat b { position:absolute; left:13px; bottom:12px; width:35px; height:11px; background:repeating-linear-gradient(90deg,var(--st-panel) 0 5px,currentColor 5px 8px); border:2px solid currentColor; border-top-width:3px; }
 .ferry-boat b::before { content:''; position:absolute; top:-11px; left:8px; width:6px; height:8px; background:currentColor; box-shadow:12px 3px 0 -1px currentColor; }
 .brsvs-response-fx.ferry[data-state=success] { animation:brsvs-fade .45s 2.3s ease-out both; }
-.brsvs-response-fx.ferry[data-state=success] .ferry-boat { animation-iteration-count:1; animation-fill-mode:both; }
+
 .brsvs-response-fx.ferry span { display:none; }
 .brsvs-response-fx.ferry[data-state=error] .ferry-boat,.brsvs-response-fx.ferry[data-state=warning] .ferry-boat,.brsvs-response-fx.ferry[data-state=cancelled] .ferry-boat { animation-play-state:paused; opacity:.4; }
-@keyframes brsvs-ferry-sail { 0% { left:-75px; transform:translateY(0) rotate(-1deg); } 30% { transform:translateY(-2px) rotate(1deg); } 65% { transform:translateY(0) rotate(-1deg); } 100% { left:calc(100% + 10px); transform:translateY(-1px) rotate(1deg); } }
+@keyframes brsvs-ferry-sail { 0% { left:36px; transform:translateY(0) rotate(-1deg); } 30% { transform:translateY(-2px) rotate(1deg); } 65% { transform:translateY(0) rotate(-1deg); } 100% { left:calc(100% - 70px); transform:translateY(-1px) rotate(1deg); } }
 @keyframes brsvs-ferry-water { to { background-position:45px 0; } }
 @media(prefers-reduced-motion:reduce) { .brsvs-response-fx .ferry-boat { display:none; } }
 
@@ -266,8 +266,6 @@
 @keyframes brsvs-endpoint-trip { 0% { transform:translate(0,0) scale(.65); opacity:0; } 20% { opacity:.8; } 50% { transform:translate(calc(var(--travel-x)*.5),-9px) scale(1); } 100% { transform:translate(var(--travel-x),0) scale(.65); opacity:0; } }
 /* Atmosphere is a separate per-theme browser preference, shared by both surfaces. */
 #brsvs-swagger-atmosphere-picker { position:fixed; right:180px; bottom:75px; z-index:2147483646; background:var(--st-input); color:var(--st-text); border:1px solid var(--st-line); border-radius:8px; padding:8px; font:12px system-ui; }
-#brsvs-theme-effects.gulls[data-atmosphere=sunset]::before { content:''; position:absolute; right:12vw; bottom:14vh; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle,#edb47766,#dc8b4e10 65%,transparent); }
-#brsvs-theme-effects.gulls[data-atmosphere=night]::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:7vh; opacity:.18; background:repeating-linear-gradient(90deg,transparent 0 19px,#e3c186 20px 22px,transparent 23px 37px),linear-gradient(transparent,#2f526d); mask-image:linear-gradient(transparent,#000); }
 #brsvs-theme-effects.snow[data-atmosphere=night]::after { content:''; position:absolute; right:12vw; top:7vh; width:64px; height:64px; border-radius:50%; background:radial-gradient(circle,#dcecff33,#b4d2e510 65%,transparent); }
 #brsvs-theme-effects.snow[data-atmosphere=sunset]::before { background:radial-gradient(ellipse at 85% 0,#edb5ac22,transparent 55%); }
 @media(prefers-reduced-motion:reduce) { .rare-visitors,.streak-party,.perched-gull,.endpoint-traveller { display:none!important; } }
@@ -619,3 +617,125 @@ html[data-studio-theme=bosphorus][data-studio-atmosphere=night] .ferry-boat::aft
 
 .bowling-pin[data-fallen] { visibility:hidden; }
 .environment-bowling .track-bowling { opacity:.65; bottom:var(--bowling-bottom); }
+
+/* Istanbul shoreline. The bridge deck stays above the distant shipping lane. */
+#brsvs-theme-effects.gulls .istanbul-strait {
+  position:absolute; bottom:0; width:100%; height:46px; color:var(--st-snow);
+  --bridge-lamp:#fff5ce; background:linear-gradient(transparent,#0cb5bb42);
+}
+.istanbul-strait::before {
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(170deg,transparent 0 8px,currentColor 9px,transparent 10px) 0 0/75px 12px;
+  mask-image:linear-gradient(90deg,#000,transparent 45%,#000); opacity:.09;
+}
+.bogaz-bridge { position:absolute; bottom:33px; left:0; width:100%; height:var(--bridge-height); opacity:.26; }
+[data-atmosphere=night] .bogaz-bridge { --bridge-lamp:#ffb34f; opacity:.43; }
+.bogaz-ship { position:absolute; bottom:4px; width:112px; opacity:.54; animation:bogaz-cross 55s linear -11s infinite; }
+.bogaz-ship.freighter { bottom:25px; width:78px; opacity:.4; animation:bogaz-cross 84s linear -23s infinite reverse; }
+@keyframes bogaz-cross {
+  from { transform:translateX(-120px); }
+  to { transform:translateX(calc(100vw + 10px)); }
+}
+.bogaz-ship.freighter path { transform:translateX(150px) scaleX(-1); }
+.bogaz-pod { position:absolute; left:57%; bottom:12px; width:160px; height:65px; overflow:hidden; opacity:.64; }
+.bogaz-dolphin {
+  position:absolute; width:36px; left:0; top:0;
+  offset-path:path("M 15 88 Q 75 -35 140 88");
+  animation:bogaz-breach 13s linear -1s infinite;
+}
+.bogaz-dolphin + .bogaz-dolphin { width:28px; top:6px; animation-delay:-.55s; }
+@keyframes bogaz-breach { 0% { offset-distance:0%; } 17%,100% { offset-distance:100%; } }
+@media(max-width:540px) {
+  .bogaz-pod { left:40%; }
+  .bogaz-ship { width:82px; }
+  .bogaz-ship.freighter { width:60px; }
+  .istanbul-strait { opacity:.76; }
+}
+@media(prefers-reduced-motion:reduce) { .istanbul-strait { display:none; } }
+
+.istanbul-strait {
+  --bridge-height:min(19.167vw,18vh,180px);
+  --window-light:var(--st-panel); --foam:#edffff; --sail:#d27542;
+  --car-light:#16374e;
+}
+.bogaz-traffic { animation:bogaz-drive 8s linear infinite; }
+.bogaz-traffic.inbound { animation-duration:10s; animation-direction:reverse; }
+@keyframes bogaz-drive { to { stroke-dashoffset:-120; } }
+[data-atmosphere=night] .istanbul-strait { --window-light:#ffe09b; --car-light:#fff7de; }
+.bogaz-reflection { position:absolute; bottom:1px; width:min(8vw,43px); animation:bogaz-shimmer 2.3s ease-in-out infinite alternate; transform-origin:top; }
+.bogaz-reflection:nth-of-type(even) { animation-duration:3.1s; }
+@keyframes bogaz-shimmer {
+  from { transform:translateX(-50%) scale(.7,.82); opacity:.18; }
+  to { transform:translateX(-50%) scale(1,1); opacity:.5; }
+}
+
+.bogaz-coast { position:absolute; bottom:33px; left:0; width:min(24vw,260px); opacity:.44; }
+.bogaz-coast.east { left:auto; right:0; transform:scaleX(-1); width:min(21vw,230px); }
+.bogaz-ship { overflow:visible; }
+.bogaz-ship.fishing { width:clamp(42px,6vw,65px); bottom:16px; animation:bogaz-cross 101s linear -46s infinite; }
+.bogaz-ship.sailboat { width:clamp(32px,4vw,52px); bottom:7px; animation:bogaz-cross 132s linear -116s infinite; }
+.bogaz-wake { stroke-dasharray:8 4 2 4; animation:bogaz-foam 1.1s linear infinite; }
+@keyframes bogaz-foam { to { stroke-dashoffset:18; } }
+.ferry-gull { translate:var(--x) var(--y); animation:bogaz-follow 4s ease-in-out infinite alternate; }
+@keyframes bogaz-follow {
+  0% { transform:translate(-6px,0) scaleY(.8); }
+  45% { transform:translate(2px,-9px) scaleY(1.3); }
+  100% { transform:translate(11px,-3px) scaleY(.65); }
+}
+#brsvs-theme-effects.gulls[data-atmosphere=day] .bogaz-ship.passenger {
+  color:#fafefe; opacity:.85;
+}
+#brsvs-theme-effects.gulls[data-atmosphere=sunset] .istanbul-strait {
+  background:linear-gradient(#f899501a,#e4764f42);
+  --foam:#fff4cf; --sail:#ffb753; --window-light:#ffdc98;
+}
+[data-atmosphere=sunset] .bogaz-coast { color:#653965; opacity:.59; }
+[data-atmosphere=sunset] .istanbul-strait::after {
+  content:''; position:absolute; inset:auto 0 33px; height:var(--bridge-height); z-index:-1;
+  background:radial-gradient(circle at 68% 100%,#ffb33d99 0 min(3vw,32px),#ff913838 min(3.1vw,33px),transparent 17%),
+    linear-gradient(transparent,#ff983729);
+}
+[data-atmosphere=sunset] .bogaz-reflection { width:min(10vw,68px); filter:drop-shadow(0 0 2px #ffbc62); }
+#brsvs-theme-effects.gulls[data-atmosphere=night] .istanbul-strait {
+  background:linear-gradient(transparent,#09275499); --sail:#a3c9ed; --foam:#b9ecff;
+}
+[data-atmosphere=night] .bogaz-coast { color:#547ba0; opacity:.72; }
+[data-atmosphere=night] .bogaz-traffic { filter:drop-shadow(0 0 2px #ffca76); }
+
+[data-atmosphere=day] .bogaz-ship.passenger path[fill="currentColor"] { stroke:#34748a; stroke-width:1.4; }
+[data-atmosphere=day] .bogaz-ship.passenger .ferry-gull { stroke:#375d72; }
+[data-atmosphere=day] .bogaz-ship.passenger .cabin-windows { stroke:#427089; }
+
+/* Execute feedback shares the ambient Bosphorus scene. */
+.brsvs-response-fx.ferry .ferry-pier {
+  position:absolute; left:0; bottom:4px; width:34px; height:10px;
+  border-top:4px solid var(--st-snow);
+  background:repeating-linear-gradient(90deg,transparent 0 6px,var(--st-snow) 6px 9px);
+}
+.brsvs-response-fx.ferry[data-panel-mode=ambient] .ferry-pier { bottom:7px; }
+.brsvs-response-fx.ferry[data-panel-mode=embedded] .ferry-pier { top:110px; bottom:auto; }
+.brsvs-response-fx.ferry[data-state=cancelled] .ferry-pier { display:none; }
+.bogaz-signal { display:none; }
+.istanbul-strait[data-execute] .bogaz-bridge { opacity:.56; }
+.istanbul-strait[data-execute=pending] .bogaz-signal {
+  display:block; --signal-light:var(--st-accent); stroke-dasharray:4 6;
+  animation:bogaz-chase 1.8s steps(60) infinite;
+}
+@keyframes bogaz-chase {
+  from { clip-path:inset(0 100% 0 0); }
+  85%,100% { clip-path:inset(0); }
+}
+.istanbul-strait[data-execute=client] .bogaz-bridge { --bridge-lamp:#f59e0b; }
+.istanbul-strait[data-execute=server] .bogaz-bridge { --bridge-lamp:#ef3038; }
+.istanbul-strait:is([data-execute=client],[data-execute=server]) .bogaz-lamps {
+  stroke:var(--bridge-lamp); stroke-width:5; stroke-dasharray:6 4;
+  filter:drop-shadow(0 0 2px var(--bridge-lamp));
+}
+.istanbul-strait[data-execute=success] .bogaz-dolphin {
+  animation:bogaz-celebrate 1.55s linear .12s both;
+}
+.istanbul-strait[data-execute=success] .bogaz-dolphin + .bogaz-dolphin {
+  translate:-28px 0; animation-delay:.2s;
+}
+@keyframes bogaz-celebrate { from { offset-distance:0%; } to { offset-distance:100%; } }
+@media(prefers-reduced-motion:reduce) { .brsvs-response-fx.ferry .ferry-pier { display:none; } }

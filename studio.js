@@ -186,7 +186,8 @@
       t.lastChild.setAttribute('aria-label', `Close ${op.method} ${op.path}`); tabbar.append(t);
     }
     main.append(tabbar, selected ? editor(selected) : dashboard()); layout.append(side, main);
-    shell.append(top, layout); shadow.append(shell);
+    const panorama = el('slot'); panorama.name = 'bosphorus';
+    shell.append(top, layout, panorama); shadow.append(shell);
     main.scrollTop = selected ? drafts.get(selected.id)?.scrollTop || 0 : overviewScroll;
     renderedId = selected?.id || null;
   }

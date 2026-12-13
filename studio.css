@@ -330,3 +330,7 @@ a { color: var(--st-accent); }
 .network-journey[data-outcome=offline] .journey-led { fill:var(--st-muted); }
 .network-journey[data-outcome=offline] .journey-orbit,.network-journey[data-outcome=offline] .journey-dashes { animation:none; }
 @media(prefers-reduced-motion:reduce) { .network-journey.journey-finished[data-outcome=offline] { display:block; } }
+
+/* Keep the full-viewport panorama below the opaque editor cards. */
+slot[name="bosphorus"]::slotted(*) { z-index:0 !important; }
+.request-response { position:relative; z-index:1; }

@@ -115,6 +115,21 @@ test('seasonal motion separates synchronized gusts, flock paths and crystal rota
       assert.deepEqual(shapes.filter(s => s.tracks), [shapes[4]]);
       assert.match(shapes[4].tracks[0].frames.at(-1).transform, /-?360deg/);
     } else if (effect === 'gulls') {
+      assert.equal(layer.querySelectorAll('.bogaz-bridge').length, 1);
+      for (const selector of ['.fishing', '.sailboat', '.bogaz-traffic.inbound', '.bogaz-traffic.outbound']) {
+        assert.equal(layer.querySelectorAll(selector).length, 1, selector);
+      }
+      assert.equal(layer.querySelectorAll('.bogaz-reflection').length, 0);
+      const night = w.document.createElement('div');
+      night.dataset.atmosphere = 'night';
+      const stop = w.SwaggerStudioMotion.mount(night, 'gulls', 0);
+      assert.equal(night.querySelectorAll('.bogaz-reflection').length, 6);
+      assert.equal(night.querySelector('.bogaz-landmark,.bogaz-flag,.bogaz-beacon'), null);
+      assert.equal(layer.querySelectorAll('.bogaz-wake').length, 4);
+      assert.equal(layer.querySelectorAll('.ferry-gull').length, 3);
+      stop();
+      assert.equal(layer.querySelectorAll('.bogaz-ship').length, 4);
+      assert.equal(layer.querySelectorAll('.bogaz-dolphin').length, 2);
       const paths = shapes.map(s => s.parentElement.tracks[0].frames);
       assert.equal(new Set(paths).size, 3);
       shapes.forEach((s, i) => {

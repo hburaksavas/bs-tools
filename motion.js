@@ -39,10 +39,110 @@
     return { frames, duration, phase, size, depth, direction, spin: range(random, -160, 160), spinDuration: range(random, 6000, 16000), length: range(random, 16, effect === 'rain-heavy' ? 75 : 42), angle: wave, color: Math.floor(random() * 4) };
   }
   function rangeFixed(value, min, max) { return min + Math.abs(value) / 12 * (max - min); }
+  function bosphorus(layer) {
+    const shore = root.document.createElement('div');
+    shore.className = 'istanbul-strait';
+    layer.append(shore);
+    function svg(parent, cls, box) {
+      const node = root.document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      node.setAttribute('class', cls);
+      node.setAttribute('viewBox', box);
+      parent.append(node);
+      return node;
+    }
+    function path(parent, d, fill = 'currentColor', stroke = 'none', width = 1) {
+      const node = root.document.createElementNS(parent.namespaceURI, 'path');
+      for (const [key, value] of Object.entries({ d, fill, stroke, 'stroke-width': width })) node.setAttribute(key, value);
+      parent.append(node);
+      return node;
+    }
+    const bridge = svg(shore, 'bogaz-bridge', '0 0 600 115');
+    bridge.setAttribute('preserveAspectRatio', 'none');
+    path(bridge, 'M0 115L0 94L38 86L67 90L110 103L143 115M456 115L511 98L549 91L600 96V115Z').setAttribute('opacity', '.35');
+    path(bridge, 'M0 81Q82 64 150 8Q300 132 450 8Q518 64 600 81', 'none', 'currentColor', 2);
+    // Vertical hangers follow the central cable's quadratic curve.
+    for (let x = 160; x < 450; x += 10) {
+      const t = (x - 150) / 300;
+      path(bridge, `M${x} ${8 + 248 * t * (1 - t)}V81`, 'none', 'currentColor', .9);
+    }
+    for (const x of [150, 450]) {
+      path(bridge, `M${x-4} 115l2 -110h4l2 110Z M${x-9} 115v-7h18v7Z`);
+      path(bridge, `M${x-2} 4h4`, 'none', '#e65845', 4);
+    }
+    path(bridge, 'M0 82H600', 'none', 'currentColor', 5);
+    const lamps = path(bridge, 'M0 80H600', 'none', 'var(--bridge-lamp)', 2);
+    lamps.setAttribute('stroke-dasharray', '2 8');
+    lamps.setAttribute('class', 'bogaz-lamps');
+    path(bridge, 'M0 80H600', 'none', 'var(--signal-light)', 4).setAttribute('class', 'bogaz-signal');
+    for (const [lane, color] of [['outbound', 'var(--car-light)'], ['inbound', '#df5341']]) {
+      const cars = path(bridge, lane === 'outbound' ? 'M0 77H600' : 'M0 82H600', 'none', color, 2.8);
+      cars.setAttribute('class', 'bogaz-traffic ' + lane);
+      cars.setAttribute('stroke-dasharray', '4 22 3 7 4 50 3 27');
+    }
+    const sunset = layer.dataset.atmosphere === 'sunset';
+    for (const side of ['west', 'east']) {
+      const coast = svg(shore, 'bogaz-coast ' + side, '0 0 220 48');
+      path(coast, 'M0 48V17Q40 -6 87 20T163 30L220 48Z').setAttribute('opacity', '.4');
+      for (let i = 0; i < 10; i++) {
+        const x = 18 * i, y = 23 + (i * 7 % 10) + i;
+        path(coast, `M${x} 48V${y}l8 -5 8 5V48Z`);
+        path(coast, `M${x+2} ${y+4}h13`, 'none', 'var(--window-light)', 3).setAttribute('stroke-dasharray','3 2');
+      }
+      if (sunset) path(coast, 'M36 23a14 14 0 0 1 28 0ZM64 26a9 9 0 0 1 18 0Z', '#ffbf64');
+    }
+    const reflections = sunset ? [66, 68, 70] : layer.dataset.atmosphere === 'night' ? [7, 15, 25, 75, 85, 93] : [];
+    for (const x of reflections) {
+      const glow = svg(shore, 'bogaz-reflection', '0 0 40 30');
+      glow.style.left = x + '%';
+      glow.style.animationDelay = -(x % 7) * .37 + 's';
+      path(glow, 'M1 2H37M9 6H32M4 10H29M14 14H35M9 19H25M16 24H28M13 28H21', 'none', '#ffd287', 1.6);
+    }
+    function wake(boat) {
+      path(boat, 'M-26 45Q-10 43 12 45T72 44M-9 48H49', 'none', 'var(--foam)', 2).setAttribute('class', 'bogaz-wake');
+    }
+    const fishing = svg(shore, 'bogaz-ship fishing', '0 0 150 48');
+    wake(fishing);
+    path(fishing, 'M23 32H132L115 44H40Z M58 31V15H87V31Z');
+    path(fishing, 'M65 21H81', 'none', 'var(--window-light)', 6);
+    path(fishing, 'M44 31V1L14 17V28M89 32L119 11', 'none', 'currentColor', 3);
+    const sail = svg(shore, 'bogaz-ship sailboat', '0 0 150 100');
+    path(sail, 'M20 84H143L120 97H42Z M83 4V80H24Q57 54 83 4Z');
+    path(sail, 'M88 13Q121 51 131 80H88Z', 'var(--sail)');
+    path(sail, 'M0 98H68', 'none', 'var(--foam)', 3).setAttribute('class','bogaz-wake');
+    const ferry = svg(shore, 'bogaz-ship passenger', '0 0 150 48');
+    wake(ferry);
+    for (let i = 0; i < 3; i++) {
+      const bird = path(ferry, 'M-10 0Q-4 -4 0 2Q5 -4 10 0', 'none', 'currentColor', 2);
+      bird.setAttribute('class', 'ferry-gull');
+      bird.style.setProperty('--x', (8 - 24 * i) + 'px');
+      bird.style.setProperty('--y', (-8 - i % 2 * 14) + 'px');
+      bird.style.animationDelay = -i * 1.7 + 's';
+    }
+    path(ferry, 'M28 33H148L135 44H43Z M46 32V23H127V32M58 22V14H113V22M116 22V9H118V22');
+    const windows = path(ferry, 'M50 27H125M62 18H110', 'none', '#fff5da', 4);
+    windows.setAttribute('class', 'cabin-windows');
+    windows.setAttribute('stroke-dasharray', '5 3');
+    path(ferry, 'M76 14L74 3H86L88 14Z', '#d68a35');
+    path(ferry, 'M74 4H86M38 36H143', 'none', '#ae443a', 2);
+    const cargo = svg(shore, 'bogaz-ship freighter', '0 0 150 48');
+    wake(cargo);
+    path(cargo, 'M24 30H131L149 26L137 43H33Z M37 30V13H55V30M34 12V8H58V12M43 8V1H45V8');
+    path(cargo, 'M60 24H132M60 13H114', 'none', 'currentColor', 10).setAttribute('stroke-dasharray', '16 2');
+    path(cargo, 'M36 40H138', 'none', '#bf6446', 4);
+    const pod = root.document.createElement('div');
+    pod.className = 'bogaz-pod';
+    shore.append(pod);
+    for (let i = 0; i < 2; i++) {
+      const dolphin = svg(pod, 'bogaz-dolphin', '0 0 52 26');
+      path(dolphin, 'M8 17Q14 8 23 7L19 1Q26 1 30 6Q42 5 46 12L52 14Q51 17 44 16Q37 13 31 14L26 21L25 14Q16 14 10 19Q9 24 2 25L6 19L0 14Q5 13 8 17Z');
+      path(dolphin, 'M41 11h1.6', 'none', '#fff', 1.6);
+    }
+  }
   const active = new Set();
   function mount(layer, effect, count) {
     if (!supported.has(effect) || !root.Element?.prototype.animate) return null;
     layer.classList.add('organic'); const animations = [];
+    if (effect === 'gulls') bosphorus(layer);
     let flock;
     for (let i = 0; i < count; i++) {
       // Keep the ocean's particle budget fixed, including the bubbles.

@@ -89,16 +89,17 @@ test('real Swagger execution does not create scenes or celebrations', async t =>
   w.SwaggerStudioResponseEffects.clear(); assert.equal(w.document.querySelector('.brsvs-response-fx'), null);
 });
 
-test('Bosphorus removes duplicate light and sunset options and migrates saved choices', t => {
+test('Bosphorus restores sunset independently of Winter', t => {
   const w = setup(t), theme = w.SwaggerStudioTheme;
   theme.set('bosphorus');
   for (const old of ['default', 'sunset']) {
     w.localStorage.setItem('brsvs:studio:atmosphere-v1', JSON.stringify({ bosphorus: old }));
     w.dispatchEvent(new w.StorageEvent('storage', { key: 'brsvs:studio:atmosphere-v1' }));
-    assert.equal(theme.atmosphere(), 'day');
+    assert.equal(theme.atmosphere(), old === 'default' ? 'day' : old);
   }
   const picker = theme.atmospherePicker();
-  assert.deepEqual(Array.from(picker.options, option => option.value), ['day', 'night']);
+  assert.deepEqual(Array.from(picker.options, option => option.value), ['day', 'sunset', 'night']);
+  assert.equal(picker.value, 'sunset');
   theme.set('winter'); theme.syncAtmospherePicker(picker);
   assert.deepEqual(Array.from(picker.options, option => option.value), ['day', 'night']);
 });

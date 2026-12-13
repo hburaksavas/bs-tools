@@ -20,7 +20,7 @@ Studio ve standart Swagger ortak renk ve ortam kullanır. Execute sahneleri yaln
 | coral-reef | Coral Reef | Mercan, kabarcıklar ve ışık | Deniz kaplumbağası |
 | air-mail | Air Mail | Kâğıt ve bulutlar | Kâğıt uçak ve açılan zarf |
 | volcanic-island | Volcanic Island | Lav damarları ve kül | Parlayan krater, lav akışı, duman ve püsküren korlar |
-| bosphorus | Bosphorus | Boğaz mavisi, süzülen martılar | Execute ile şehir hatları vapuru |
+| bosphorus | Bosphorus | Köprü trafiği, yalılar, vapuru izleyen martılar, yük gemisi, balıkçı teknesi, yelkenli ve yunuslar | Vapur iskeleden ayrılır, beklerken köprü ışıkları sırayla yanar. 2xx yanıtında yunuslar sıçrar, 4xx için ışıklar kehribar, 5xx için kırmızı olur. |
 | plasma-globe | Plasma Globe | Etkileşimli plasma sahnesi | Aynı sahnede istek tepkisi |
 | pendulum-wave | Pendulum Wave | Etkileşimli pendulums sahnesi | Aynı sahnede istek tepkisi |
 | ink-in-water | Ink in Water | Etkileşimli ink-water sahnesi | Aynı sahnede istek tepkisi |
@@ -47,8 +47,8 @@ Neon Bowling'de topa tıklayarak atış yapın. Topu geriye çekerek gücü, yan
 
 İstekler bekleme, başarı, uyarı, hata ve iptal durumlarına göre tepki verir. Metin ve JSON yerinde kalır. Azaltılmış hareket tercihi dekoratif animasyonları kapatır; istek süresi görünür kalır.
 
-Bosphorus ve Winter için gündüz ve gece tercihleri tarayıcıda ayrı saklanır. Sekiz yeni temanın kapsamı [THEME_PHASE_ONE.md](THEME_PHASE_ONE.md) dosyasındadır. Koi ve tilki yakınlık tepkileri yalnızca dekoratif boşlukta çalışır; form ve kontrollerde devre dışıdır.
+Bosphorus ve Winter için atmosfer tercihleri tarayıcıda ayrı saklanır. Sekiz yeni temanın kapsamı [THEME_PHASE_ONE.md](THEME_PHASE_ONE.md) dosyasındadır. Koi ve tilki yakınlık tepkileri yalnızca dekoratif boşlukta çalışır; form ve kontrollerde devre dışıdır.
 
 ## Eski tema seçimlerinin geçişi
 
-Kaldırılan seçimler mevcut temalara yönlendirilir. Bosphorus yalnız Day ve Night sunar; eski default ve sunset seçimleri Day olur. Winter da yalnız Day ve Night sunar; eski default ve sunset seçimleri Day olur.
+Kaldırılan seçimler mevcut temalara yönlendirilir. Bosphorus için Day turkuaz denizi, Sunset gün batımını ve Night kıyı ışıklarını gösterir. Winter için Day ve Night seçenekleri korunur.

@@ -11,19 +11,40 @@
     if (Number(status) >= 300) return 'warning';
     return Number(status) >= 200 ? 'success' : 'error';
   }
+  // The newest visible request owns the single shared bridge and dolphin pod.
+  function syncStrait() {
+    const shore = document.querySelector('#brsvs-theme-effects .istanbul-strait');
+    if (!shore) return;
+    const latest = [...active].reverse().find(record => record.node.classList.contains('ferry'));
+    const signal = latest?.node.dataset.signal;
+    if (signal && !motion?.matches) shore.dataset.execute = signal;
+    else delete shore.dataset.execute;
+  }
   function start(target, requestKey) {
     for (const record of active) if (record.target === target || requestKey && record.requestKey === requestKey) record.remove();
     if (active.size >= 6) active.values().next().value.remove();
-    const node = document.createElement('div'); node.setAttribute('aria-hidden', 'true'); node.dataset.state = 'pending';
+    const node = document.createElement('div'); node.setAttribute('aria-hidden', 'true'); node.dataset.state = 'pending'; node.dataset.signal = 'pending';
     let frame, timer, playful, sceneCleanup, finished = false, removed = false, lastPaint = -Infinity;
     const record = { target, requestKey, node, remove, finish, refresh };
     function refresh() {
       sceneCleanup?.(); sceneCleanup = undefined;
       const recipe = window.SwaggerStudioTheme?.responseRecipe() || 'glow';
       node.className = `brsvs-response-fx ${recipe}${motion?.matches ? ' reduced' : ''}`;
-      if (recipe === 'ferry' && !motion?.matches && !node.querySelector('.ferry-boat')) {
-        const boat = document.createElement('i'); boat.className = 'ferry-boat'; boat.append(document.createElement('b')); node.append(boat);
-      } else if (recipe !== 'ferry' || motion?.matches) node.querySelector('.ferry-boat')?.remove();
+      if (recipe === 'ferry' && !motion?.matches) {
+        if (!node.querySelector('.ferry-boat')) {
+          const pier = document.createElement('i'); pier.className = 'ferry-pier';
+          const boat = document.createElement('i'); boat.className = 'ferry-boat';
+          boat.append(document.createElement('b')); node.append(pier, boat);
+        }
+      } else {
+        node.querySelector('.ferry-boat')?.remove();
+        node.querySelector('.ferry-pier')?.remove();
+      }
+      const studio = recipe === 'ferry' && document.getElementById('brsvs-studio-host');
+      const parent = studio || document.documentElement;
+      node.slot = studio ? 'bosphorus' : '';
+      if (node.parentNode !== parent) parent.append(node);
+      syncStrait();
       node.querySelector('.whale-lane')?.remove();
       if (recipe === 'tide' && !motion?.matches) {
         const lane = document.createElement('i'); lane.className = 'whale-lane';
@@ -79,18 +100,24 @@
       frame = raf(position);
     }
     function remove() {
-      if (removed) return; removed = true; sceneCleanup?.(); playful?.remove(); caf(frame); clearTimeout(timer); node.remove(); active.delete(record);
+      if (removed) return; removed = true; sceneCleanup?.(); playful?.remove(); caf(frame); clearTimeout(timer); node.remove(); active.delete(record); syncStrait();
     }
     function finish(status, error) {
       if (removed || finished) return; finished = true;
-      node.dataset.state = classify(status, error); node.replaceChildren(); refresh(); playful?.finish(status, error);
+      node.dataset.state = classify(status, error);
+      const code = Number(status);
+      node.dataset.signal = node.dataset.state === 'cancelled' ? '' :
+        code >= 500 && code < 600 ? 'server' : code >= 400 && code < 500 ? 'client' :
+        node.dataset.state === 'success' ? 'success' : '';
+      if (!node.classList.contains('ferry')) node.replaceChildren();
+      refresh(); playful?.finish(status, error);
       if (!motion?.matches && node.dataset.state === 'success') for (let i = 0; i < 9; i++) {
         const particle = document.createElement('span');
         particle.style.setProperty('--x', `${8 + i * 10}%`); particle.style.setProperty('--dx', `${i % 2 ? 12 : -12}px`); particle.style.setProperty('--delay', `${i * 15}ms`); node.append(particle);
       }
       clearTimeout(timer); timer = window.setTimeout(remove, motion?.matches ? 600 : node.dataset.featureScene || playful ? 3600 : node.querySelector('.cinema-scene') ? 3000 : node.classList.contains('storm') ? 2600 : node.classList.contains('ice') ? 3400 : node.classList.contains('tide') ? 3600 : node.classList.contains('ferry') ? 2800 : node.querySelector('.response-scene') ? 2000 : 1000);
     }
-    active.add(record); refresh(); playful = window.SwaggerStudioPlayful?.attach(node); document.documentElement.append(node); frame = raf(position);
+    active.add(record); refresh(); playful = window.SwaggerStudioPlayful?.attach(node); frame = raf(position);
     timer = window.setTimeout(remove, 120000);
     return record;
   }

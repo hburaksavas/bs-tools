@@ -53,7 +53,7 @@
     try { const value = JSON.parse(localStorage.getItem(atmosphereKey)) || {}; return Object.fromEntries(Object.entries(value).filter(([key, choice]) => atmosphereThemes.has(key) && atmosphereChoices.includes(choice))); } catch { return {}; }
   }
   let atmospheres = readAtmospheres();
-  const normalizeAtmosphere = (theme, value) => atmosphereThemes.has(theme) && (!value || value === 'default' || value === 'sunset') ? 'day' : value || 'default';
+  const normalizeAtmosphere = (theme, value) => atmosphereThemes.has(theme) && (!value || value === 'default' || (theme === 'winter' && value === 'sunset')) ? 'day' : value || 'default';
   const atmosphere = () => normalizeAtmosphere(current(), atmospheres[current()]);
   const atmospherePalettes = {
     'orient-express': { label: '▰ Orient Express', effect: 'railway', palette: { ...dark, bg: '#10151e', panel: '#1a2330', input: '#253142', text: '#eee6d7', muted: '#a69d90', line: '#3d4858', accent: '#e2bc7e', soft: '#43372a', code: '#121b26', snow: '#ebcb97' } },
@@ -94,7 +94,12 @@
   function current() { return preference === 'system' ? query?.matches ? 'dark' : 'light' : preference; }
   function palette() { return { ...themes[current()].palette, ...atmospherePalettes[current()]?.[atmosphere()] }; }
   function variables() { const p = palette(), tokens = window.SwaggerStudioJson?.palette(p) || {}; return Object.entries({ ...p, ...tokens }).filter(([k]) => k !== 'mode').map(([k,v]) => `--st-${k}:${v}`).join(';'); }
-  function raiseEffects() { if (layer) document.documentElement.append(layer); }
+  function raiseEffects() {
+    if (!layer) return;
+    const studio = layer.classList.contains('gulls') && document.getElementById('brsvs-studio-host');
+    layer.slot = studio ? 'bosphorus' : '';
+    (studio || document.documentElement).append(layer);
+  }
   function effects() {
     motionCleanup?.(); motionCleanup = undefined;
     layer?.remove(); layer = undefined;
@@ -158,7 +163,7 @@
     value = normalizeAtmosphere(current(), value);
     atmospheres[current()] = value; try { localStorage.setItem(atmosphereKey, JSON.stringify(atmospheres)); } catch {} apply();
   }
-  function syncAtmospherePicker(select) { select.hidden = !atmosphereThemes.has(current()); select.replaceChildren(); for (const [id, label] of [['default', 'Theme light'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']]) { if (['default', 'sunset'].includes(id)) continue; select.append(new Option(label, id)); } select.value = atmosphere(); }
+  function syncAtmospherePicker(select) { select.hidden = !atmosphereThemes.has(current()); select.replaceChildren(); for (const [id, label] of [['default', 'Theme light'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']]) { if (id === 'default' || (id === 'sunset' && current() !== 'bosphorus')) continue; select.append(new Option(label, id)); } select.value = atmosphere(); }
   function atmospherePicker() {
     const select = document.createElement('select'); select.dataset.atmospherePicker = ''; select.setAttribute('aria-label', 'Atmosphere for Studio and Swagger');
     for (const [id, label] of [['default', 'Theme light'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']]) select.append(new Option(label, id));
@@ -173,6 +178,7 @@
   }
   query?.addEventListener?.('change', apply); motion?.addEventListener?.('change', effects);
   window.addEventListener('studio-opened', raiseEffects);
+  window.addEventListener('studio-closed', raiseEffects);
   window.addEventListener('storage', e => { if (e.key === atmosphereKey || e.key === null) { atmospheres = readAtmospheres(); apply(); }
     if (e.key === key) { const value = canonical(e.newValue); preference = value && Object.hasOwn(themes, value) ? value : 'system'; explicit = !!value && Object.hasOwn(themes, value); if (explicit && value !== e.newValue) { try { localStorage.setItem(key, value); } catch {} } apply(); } });
   window.SwaggerStudioTheme = { set, current, preference: () => preference, variables, configure, picker, atmosphere, setAtmosphere, atmospherePicker, syncAtmospherePicker,

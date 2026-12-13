@@ -100,6 +100,15 @@ test('schema examples and theme selection update both views and survive reload',
   assert.equal(w.document.documentElement.dataset.studioTheme, 'winter');
   await w.SwaggerStudio.open(data); assert.equal(env.shadow.querySelector('[aria-label="Theme for Studio and Swagger"]').value, 'winter');
   assert.equal(w.document.documentElement.lastElementChild.id, 'brsvs-theme-effects', 'effects stay visible above Studio');
+  w.SwaggerStudioTheme.set('bosphorus');
+  const panorama = w.document.getElementById('brsvs-theme-effects');
+  assert.equal(panorama.assignedSlot, env.shadow.querySelector('slot[name=bosphorus]'));
+  assert.ok(panorama.assignedSlot);
+  clickOp(env.shadow, 'GET/health');
+  assert.equal(panorama.assignedSlot, env.shadow.querySelector('slot[name=bosphorus]'));
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.equal(panorama.parentNode, w.document.documentElement);
+  assert.equal(panorama.assignedSlot, null);
 });
 test('blocked localStorage does not prevent startup and reduced motion suppresses snow', async t => {
   const env = setup(t), { w, data } = env; Object.defineProperty(w, 'localStorage', { get() { throw new Error('Storage blocked'); } }); await w.SwaggerStudio.open(data);
