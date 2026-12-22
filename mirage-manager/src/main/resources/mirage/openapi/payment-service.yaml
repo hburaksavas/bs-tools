@@ -1,0 +1,127 @@
+openapi: 3.0.3
+info:
+  title: Payment Service
+  version: 1.4.0
+servers:
+  - url: https://payments.example.com
+paths:
+  /payments:
+    post:
+      operationId: createPayment
+      summary: Ödeme oluştur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '201':
+          description: Ödeme oluşturuldu
+          headers:
+            X-Request-Id:
+              schema: { type: string, format: uuid }
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '422':
+          description: Doğrulama hatası
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /payments/summary:
+    get:
+      operationId: paymentSummary
+      summary: Günlük ödeme özeti
+      responses:
+        '200':
+          description: Özet
+          content:
+            application/json:
+              example:
+                date: '2026-01-01'
+                count: 42
+                total: 12500.75
+  /payments/{paymentId}:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getPayment
+      summary: Ödeme getir
+      responses:
+        '200':
+          description: Ödeme
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          description: Ödeme bulunamadı
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /payments/{paymentId}/receipt:
+    post:
+      operationId: uploadReceipt
+      summary: Dekont yükle
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '204':
+          description: Yüklendi
+  /payments/{paymentId}/pdf:
+    get:
+      operationId: paymentPdf
+      summary: Ödeme PDF'i
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      required: [customerId, amount]
+      properties:
+        customerId: { type: string, example: '123' }
+        amount: { type: number, example: 250.0 }
+        currency: { type: string, enum: [TRY, EUR, USD] }
+    Payment:
+      type: object
+      properties:
+        paymentId: { type: string }
+        customerId: { type: string }
+        amount: { type: number }
+        currency: { type: string, enum: [TRY, EUR, USD] }
+        status: { type: string, enum: [APPROVED, REVIEW, REJECTED] }
+        createdAt: { type: string, format: date-time }
+    Problem:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string, example: Geçersiz istek }
+        status: { type: integer, example: 422 }
+        detail: { type: string }

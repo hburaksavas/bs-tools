@@ -1,0 +1,49 @@
+{
+  "name": "Dataset ve dizi uretimi ornegi",
+  "enabled": true,
+  "rule": {
+    "id": 0,
+    "revision": 0,
+    "code": "PAYMENT_DATASET",
+    "targetType": "FEIGN",
+    "targetName": "payment-service",
+    "methodName": null,
+    "httpMethod": "POST",
+    "pathPattern": "/payments",
+    "priority": 10,
+    "action": "RETURN",
+    "httpStatus": 200,
+    "delayMs": 0,
+    "logBody": true,
+    "contents": {
+      "MATCH": { "path": "$.body.customerId", "operator": "EXISTS" },
+      "DATASET": {
+        "customers": [
+          { "id": "123", "name": "Test Customer", "tier": "GOLD" },
+          { "id": "456", "name": "Other Customer", "tier": "STANDARD" }
+        ]
+      },
+      "RESPONSE": {
+        "$seed": 42,
+        "$template": {
+          "paymentId": { "$generate": "uuid" },
+          "customer": {
+            "$dataset": "customers",
+            "key": "id",
+            "value": { "$request": "$.body.customerId" }
+          },
+          "reference": { "$generate": "integer", "min": 1000, "max": 9999 },
+          "status": { "$choose": ["APPROVED", "REVIEW"] },
+          "items": {
+            "$map": "$.body.items",
+            "template": {
+              "productId": { "$request": "$.item.productId" },
+              "quantity": { "$request": "$.item.quantity", "default": 1 },
+              "position": { "$request": "$.index" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

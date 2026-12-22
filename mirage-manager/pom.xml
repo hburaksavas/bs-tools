@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <!-- Only for dependency management and repackaging; this is a Swing application, not a Spring Boot app. -->
+  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.4.13</version><relativePath/></parent>
+  <groupId>com.brsvs</groupId><artifactId>mirage-manager</artifactId><version>0.1.0-SNAPSHOT</version>
+  <name>Mirage Manager</name><description>Swing desktop manager for Mirage Oracle mock rules</description>
+  <properties>
+    <java.version>17</java.version>
+    <mirage.version>0.1.0-SNAPSHOT</mirage.version>
+    <mirage.dir>${project.basedir}/../mirage</mirage.dir>
+    <!-- -Dui.test=true runs the real-window smoke test (needs a desktop). -->
+    <ui.test>false</ui.test>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>com.brsvs</groupId><artifactId>mirage</artifactId><version>${mirage.version}</version>
+      <exclusions>
+        <!-- The manager uses Mirage's core/management classes only: no servlet, AOP or Feign at runtime. -->
+        <exclusion><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></exclusion>
+        <exclusion><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-aop</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
+    <dependency><groupId>org.springframework</groupId><artifactId>spring-jdbc</artifactId></dependency>
+    <dependency><groupId>com.zaxxer</groupId><artifactId>HikariCP</artifactId></dependency>
+    <dependency><groupId>com.jayway.jsonpath</groupId><artifactId>json-path</artifactId></dependency>
+    <dependency><groupId>com.oracle.database.jdbc</groupId><artifactId>ojdbc11</artifactId><scope>runtime</scope></dependency>
+    <!-- Demo mode: in-memory H2 in Oracle mode with Mirage's own schema script. -->
+    <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId></dependency>
+    <dependency><groupId>com.formdev</groupId><artifactId>flatlaf</artifactId><version>3.5.4</version></dependency>
+    <!-- OpenAPI 3.x / Swagger 2.0 parsing with $ref resolution, for the API catalog. -->
+    <dependency><groupId>io.swagger.parser.v3</groupId><artifactId>swagger-parser</artifactId><version>2.1.49</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <!-- Bundle Mirage's schema and example rules so demo mode uses the exact same DDL. -->
+      <resource><directory>${mirage.dir}/database/oracle</directory><includes><include>001_create_schema.sql</include></includes><targetPath>mirage/sql</targetPath></resource>
+      <resource><directory>${mirage.dir}/examples/rules</directory><includes><include>*.json</include></includes><targetPath>mirage/examples</targetPath></resource>
+    </resources>
+    <plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+        <configuration><systemPropertyVariables><mirage.uiTest>${ui.test}</mirage.uiTest></systemPropertyVariables></configuration>
+      </plugin>
+      <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration><mainClass>com.brsvs.miragemanager.MirageManager</mainClass></configuration>
+        <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

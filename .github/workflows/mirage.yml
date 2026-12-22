@@ -1,0 +1,36 @@
+name: Mirage
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mirage/**'
+      - 'mirage-manager/**'
+      - '.github/workflows/mirage.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mirage/**'
+      - 'mirage-manager/**'
+      - '.github/workflows/mirage.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: |
+            mirage/pom.xml
+            mirage-manager/pom.xml
+      # mirage-manager resolves mirage from the local Maven repository.
+      - name: Verify and install Mirage
+        working-directory: mirage
+        run: ./mvnw -B install
+      - name: Verify Mirage Manager
+        working-directory: mirage-manager
+        run: ./mvnw -B verify
