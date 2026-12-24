@@ -13,10 +13,12 @@ import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.configuration.annotation.*;
 import org.springframework.batch.core.job.builder.JobBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.core.step.tasklet.Tasklet;
+import org.springframework.batch.infrastructure.item.ItemReader;
+import org.springframework.batch.infrastructure.item.support.ListItemReader;
 import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.context.annotation.*;
@@ -36,7 +38,7 @@ class ParallelIntegrationTest {
         catch (RuntimeException e) { context.close(); throw e; }
     }
     static JobExecution run(AnnotationConfigApplicationContext c, long id) throws Exception {
-        return c.getBean(JobLauncher.class).run(c.getBean("customerJob", Job.class),
+        return c.getBean(JobOperator.class).start(c.getBean("customerJob", Job.class),
                 new JobParametersBuilder().addLong("run", id).toJobParameters());
     }
 
@@ -133,13 +135,38 @@ class ParallelIntegrationTest {
             ExecutorService callers = Executors.newFixedThreadPool(2);
             try {
                 Future<JobExecution> first = callers.submit(() -> run(c, 8));
-                Future<JobExecution> second = callers.submit(() -> c.getBean(JobLauncher.class).run(
+                Future<JobExecution> second = callers.submit(() -> c.getBean(JobOperator.class).start(
                         c.getBean("secondJob", Job.class), new JobParametersBuilder().addLong("run", 8L).toJobParameters()));
                 assertThat(first.get(20, TimeUnit.SECONDS).getStatus()).isEqualTo(BatchStatus.COMPLETED);
                 assertThat(second.get(20, TimeUnit.SECONDS).getStatus()).isEqualTo(BatchStatus.COMPLETED);
                 assertThat(c.getBean(Tracker.class).max.get()).isEqualTo(2);
                 assertThat(c.getBean(Tracker.class).prepared).hasSize(6);
             } finally { callers.shutdownNow(); }
+        }
+    }
+
+    @Test void chunkOrientedStepIsolatesPartitionsAcrossReusedWorkersAndRestartsOnlyTheFailedOne() throws Exception {
+        try (var c = context(ChunkJob.class, Map.of("batch.parallel.max-workers", 2))) {
+            Tracker tracker = c.getBean(Tracker.class);
+            tracker.failOnce.set(true);
+            JobExecution failed = run(c, 10);
+            assertThat(failed.getStatus()).isEqualTo(BatchStatus.FAILED);
+            assertThat(tracker.processed).hasSize(20).noneMatch(item -> item.startsWith("002-"));
+
+            JobExecution restarted = run(c, 10);
+            assertThat(restarted.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+            assertThat(restarted.getStepExecutions()).filteredOn(e -> e.getStepName().contains(":")).singleElement()
+                    .satisfies(e -> assertThat(e.getExecutionContext().getString("branchCode")).isEqualTo("002"));
+            assertThat(tracker.processed).hasSize(25).doesNotHaveDuplicates();
+            // Five items with a chunk size of two: every partition must also flush its last, partial chunk.
+            for (JobExecution execution : List.of(failed, restarted)) {
+                assertThat(execution.getStepExecutions())
+                        .filteredOn(e -> e.getStepName().contains(":") && e.getStatus() == BatchStatus.COMPLETED)
+                        .allSatisfy(e -> {
+                            assertThat(e.getReadCount()).isEqualTo(5);
+                            assertThat(e.getWriteCount()).isEqualTo(5);
+                        });
+            }
         }
     }
 
@@ -263,6 +290,31 @@ class ParallelIntegrationTest {
     @Configuration(proxyBeanMethods = false)
     @EnablePartitionedSteps(job = "customerJob", steps = "prepareStep", contextKey = "branchCode", values = "001")
     static class BypassedBeans extends Pipeline {}
+
+    @Configuration(proxyBeanMethods = false)
+    @EnablePartitionedSteps(job = "customerJob", steps = "chunkStep", contextKey = "branchCode",
+            values = {"001", "002", "003", "004", "005"}, concurrency = 2)
+    static class ChunkJob {
+        @Bean Job customerJob(JobRepository repository, @Qualifier("chunkStep") Step step) {
+            return new JobBuilder("customerJob", repository).start(step).build();
+        }
+        @Bean Step chunkStep(JobRepository repository, PlatformTransactionManager transactions,
+                             ItemReader<String> reader, Tracker tracker) {
+            return new StepBuilder("chunkStep", repository).<String, String>chunk(2)
+                    .transactionManager(transactions).reader(reader)
+                    .processor(item -> {
+                        if (item.startsWith("002-") && tracker.failOnce.compareAndSet(true, false)) {
+                            throw new IllegalStateException("test failure");
+                        }
+                        return item;
+                    })
+                    .writer(items -> tracker.processed.addAll(items.getItems())).build();
+        }
+        @Bean @StepScope ItemReader<String> branchReader(@PartitionValue("branchCode") String branch) {
+            return new ListItemReader<>(java.util.stream.IntStream.rangeClosed(1, 5)
+                    .mapToObj(i -> branch + "-" + i).toList());
+        }
+    }
 
     @Configuration(proxyBeanMethods = false)
     @Import({StaticJob.class, SecondJob.class})

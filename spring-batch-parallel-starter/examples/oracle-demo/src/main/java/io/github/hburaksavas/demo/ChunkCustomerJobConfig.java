@@ -35,7 +35,8 @@ public class ChunkCustomerJobConfig {
                            @Qualifier("prepareProcessor") ItemProcessor<BatchItem, BatchItem> processor,
                            JdbcBatchItemWriter<BatchItem> writer) {
         return new StepBuilder("prepareStep", repository)
-                .<BatchItem, BatchItem>chunk(2, transactions)
+                .<BatchItem, BatchItem>chunk(2)
+                .transactionManager(transactions)
                 .reader(reader).processor(processor).writer(writer).build();
     }
 
@@ -44,7 +45,8 @@ public class ChunkCustomerJobConfig {
                            @Qualifier("processProcessor") ItemProcessor<BatchItem, BatchItem> processor,
                            JdbcBatchItemWriter<BatchItem> writer) {
         return new StepBuilder("processStep", repository)
-                .<BatchItem, BatchItem>chunk(2, transactions)
+                .<BatchItem, BatchItem>chunk(2)
+                .transactionManager(transactions)
                 .reader(reader).processor(processor).writer(writer).build();
     }
 

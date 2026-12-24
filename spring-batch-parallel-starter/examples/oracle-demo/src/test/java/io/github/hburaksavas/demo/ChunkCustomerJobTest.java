@@ -7,7 +7,7 @@ import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,12 +17,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(classes = DemoApplication.class, properties = "spring.batch.job.enabled=false")
 @ActiveProfiles({"h2", "chunk"})
 class ChunkCustomerJobTest {
-    @Autowired JobLauncher launcher;
+    @Autowired JobOperator operator;
     @Autowired Job customerJob;
     @Autowired JdbcTemplate jdbc;
 
     @Test void chunkReadersAndProcessorsHandleOnlyTheirPartitionAndBothStepsComplete() throws Exception {
-        JobExecution execution = launcher.run(customerJob, new JobParametersBuilder().addLong("run", 1L).toJobParameters());
+        JobExecution execution = operator.start(customerJob, new JobParametersBuilder().addLong("run", 1L).toJobParameters());
 
         assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
         assertThat(jdbc.queryForList("SELECT STATUS FROM DEMO_BATCH_ITEM", String.class))
