@@ -62,9 +62,18 @@ final class JarSupport {
         } catch (IOException | SecurityException ignored) { }
     }
 
+    static final Path LOCAL_JAVA = Path.of("java").toAbsolutePath().normalize();
+
+    static Optional<Runtime> selectRuntime(List<Runtime> available, int minimum) {
+        return available.stream().filter(r -> r.version() >= minimum)
+                .min(Comparator.comparing((Runtime r) -> !r.executable().startsWith(LOCAL_JAVA))
+                        .thenComparingInt(Runtime::version));
+    }
+
     static List<Runtime> discover() {
         var paths = new LinkedHashSet<Path>();
         paths.add(Path.of(System.getProperty("java.home"), "bin", javaName()));
+        scanJavaFolder(LOCAL_JAVA, paths);
         for (String env : List.of("JAVA_HOME", "JDK_HOME")) {
             String home = System.getenv(env);
             if (home != null && !home.isBlank()) paths.add(Path.of(home, "bin", javaName()));

@@ -88,13 +88,15 @@ Tamamen kapatmak için tepsi menüsündeki **Çıkış** seçilir. Çalışan uy
 - **Canlı çıktı** sekmesi stdout/stderr çıktısını saniyede bir yeniler; son 128 KB gösterilir. **Log dosyası** düğmesi tam dosyayı açar. Log içeriği UTF-8 olarak yorumlanır.
 - **Durdur** çalışan süreci ve o anda bilinen alt süreçlerini sonlandırır; gerekirse üç saniye sonra zorla kapatılır. Kaydedilmemiş veriler kaybolabilir.
 - **Java kurulumları** bölümünde bulunan sürümleri görüntüleyin, yeniden tarayın veya `java.exe` / `java` seçerek kurulum ekleyin. Eklenen yollar kalıcı saklanır.
-- Java yolu boşsa bulunan yeterli sürümler arasından en düşük sürüm seçilir. Java yolu alanından `java.exe` / `java` seçerek bu tercihi değiştirebilirsiniz.
+- Java yolu boşsa önce çalışma dizinindeki `java` klasöründen JAR için yeterli en düşük sürüm seçilir. Burada uygun sürüm yoksa diğer kurulumlar arasından yeterli en düşük sürüm seçilir. Elle seçilen Java yolu önceliklidir.
 - Birden fazla kelimeli argümanları tek veya çift tırnak içine alın. Ters eğik çizgiler korunur. Shell genişletmesi ve shell kaçış kuralları uygulanmaz.
 - **Kısayolu kaldır** yalnızca listedeki kaydı kaldırır.
 
 Kısayollar kullanıcı klasöründeki `.jar-starter/shortcuts.properties` dosyasına, birleşik stdout/stderr çıktısı `.jar-starter/logs/` altına kaydedilir. Eski sürümün kısayolları doğrudan okunur. Favoriler, son çalıştırma zamanı ve son log yolu saklanır. Aynı uygulamanın eşzamanlı tekrar başlatılması engellenir. Kısayollar uygulama içindedir; işletim sistemi masaüstüne kısayol oluşturulmaz. Starter kapatıldığında başlatılan uygulamalar çalışmaya devam edebilir; yeniden açıldığında bu süreçlere bağlanılmaz. Log dosyaları otomatik temizlenmez. Ctrl+O dosya ekleme penceresini açar.
 
 ## Java sürümü tespiti
+
+Uygulamanın çalışma dizinindeki `java` klasörü varsa en fazla beş seviye derinliğe kadar taranır. Örneğin `start.bat` ile başlatıldığında aynı dizindeki `java/bin/java.exe` ve `java/jdk-21/bin/java.exe` bulunur. Sürüm kontrolü için bulunan dosyalar `-version` ile çalıştırıldığından bu klasöre yalnızca güvendiğiniz kurulumları koyun.
 
 Windows'ta `C:\Java` ve `C:\` altında adında `java` geçen veya `jdk` / `jre` ile başlayan klasörler de taranır. Bu klasörlerde en fazla beş seviye derindeki `bin/java.exe` dosyaları aranır; sembolik bağlantılar izlenmez ve erişilemeyen klasörler atlanır. Örneğin `C:\Java\jdk-17\bin\java.exe` veya `C:\jdk-21\bin\java.exe` bulunabilir.
 

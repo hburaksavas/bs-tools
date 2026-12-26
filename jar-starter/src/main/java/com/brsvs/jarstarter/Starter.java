@@ -450,7 +450,7 @@ public final class Starter extends JFrame {
         var available = runtimes; entry.starting = true; entry.exitCode = null; refresh(); status.setText(I18n.t(entry.name + " başlatılıyor…"));
         background(() -> {
             int minimum = JarSupport.inspect(Path.of(jar));
-            var runtime = java.isBlank() ? available.stream().filter(r -> r.version() >= minimum).findFirst().orElseThrow(() -> new IOException("En az Java " + minimum + " gerekli. Java kurulumları bölümünden uygun bir kurulum ekleyin.")) : JarSupport.probe(Path.of(java));
+            var runtime = java.isBlank() ? JarSupport.selectRuntime(available, minimum).orElseThrow(() -> new IOException("En az Java " + minimum + " gerekli. Java kurulumları bölümünden uygun bir kurulum ekleyin.")) : JarSupport.probe(Path.of(java));
             if (runtime.version() < minimum) throw new IOException("Seçilen Java " + runtime.version() + ", gereken alt sınır Java " + minimum + ".");
             var command = new ArrayList<String>(); command.add(runtime.executable().toString()); command.addAll(JarSupport.arguments(vm)); command.add("-jar"); command.add(jar); command.addAll(JarSupport.arguments(args));
             Files.createDirectories(home.resolve("logs")); Path log = Files.createTempFile(home.resolve("logs"), "run-", ".log");

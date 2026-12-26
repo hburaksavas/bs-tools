@@ -25,6 +25,15 @@ public class JarSupportTest {
         var runtime = JarSupport.probe(Path.of(System.getProperty("java.home"), "bin", JarSupport.javaName()));
         check(runtime.version() == Runtime.version().feature(), "runtime detection");
         check(!JarSupport.discover().isEmpty(), "runtime discovery");
+        var local17 = new JarSupport.Runtime(Path.of("java/jdk-17/bin/java").toAbsolutePath(), 17);
+        var local21 = new JarSupport.Runtime(Path.of("java/jdk-21/bin/java").toAbsolutePath(), 21);
+        var system11 = new JarSupport.Runtime(Path.of("java-other/jdk-11/bin/java").toAbsolutePath(), 11);
+        var system25 = new JarSupport.Runtime(Path.of("system/jdk-25/bin/java").toAbsolutePath(), 25);
+        var available = List.of(system11, local21, local17, system25);
+        check(JarSupport.selectRuntime(available, 11).orElseThrow().equals(local17), "lowest compatible local Java");
+        check(JarSupport.selectRuntime(available, 18).orElseThrow().equals(local21), "skip incompatible local Java");
+        check(JarSupport.selectRuntime(available, 22).orElseThrow().equals(system25), "system fallback");
+        check(JarSupport.selectRuntime(available, 26).isEmpty(), "no compatible Java");
         Path javaFolder = Files.createTempDirectory("starter-java-folder-");
         try {
             Path direct = javaFolder.resolve("bin").resolve(JarSupport.javaName());
