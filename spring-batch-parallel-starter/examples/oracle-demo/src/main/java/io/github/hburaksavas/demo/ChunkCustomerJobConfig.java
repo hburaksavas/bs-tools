@@ -1,15 +1,13 @@
 package io.github.hburaksavas.demo;
 
 import javax.sql.DataSource;
+import io.github.hburaksavas.batch.parallel.BatchFlow;
 import io.github.hburaksavas.batch.parallel.EnablePartitionedSteps;
 import io.github.hburaksavas.batch.parallel.PartitionValue;
 import io.github.hburaksavas.batch.parallel.SqlResources;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.batch.core.job.builder.JobBuilder;
-import org.springframework.batch.core.repository.JobRepository;
-import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
 import org.springframework.batch.infrastructure.item.database.JdbcCursorItemReader;
@@ -17,37 +15,30 @@ import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchI
 import org.springframework.batch.infrastructure.item.database.builder.JdbcCursorItemReaderBuilder;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.*;
-import org.springframework.transaction.PlatformTransactionManager;
 
 /** Same partition annotation as the tasklet example; chunk components remain standard Batch beans. */
 @Configuration(proxyBeanMethods = false)
-@Profile("chunk")
+@Profile("chunk & !yaml")
 @EnablePartitionedSteps(job = "customerJob", steps = {"prepareStep", "processStep"},
         contextKey = "branchCode", valuesResource = "find-branches.sql", concurrency = 3)
 public class ChunkCustomerJobConfig {
-    @Bean Job customerJob(JobRepository repository, @Qualifier("prepareStep") Step prepare,
+    @Bean Job customerJob(BatchFlow batch, @Qualifier("prepareStep") Step prepare,
                           @Qualifier("processStep") Step process) {
-        return new JobBuilder("customerJob", repository).start(prepare).next(process).build();
+        return batch.job("customerJob", prepare, process);
     }
 
-    @Bean Step prepareStep(JobRepository repository, PlatformTransactionManager transactions,
+    @Bean Step prepareStep(BatchFlow batch,
                            @Qualifier("prepareReader") JdbcCursorItemReader<BatchItem> reader,
                            @Qualifier("prepareProcessor") ItemProcessor<BatchItem, BatchItem> processor,
                            JdbcBatchItemWriter<BatchItem> writer) {
-        return new StepBuilder("prepareStep", repository)
-                .<BatchItem, BatchItem>chunk(2)
-                .transactionManager(transactions)
-                .reader(reader).processor(processor).writer(writer).build();
+        return batch.chunk("prepareStep", 2, reader, processor, writer);
     }
 
-    @Bean Step processStep(JobRepository repository, PlatformTransactionManager transactions,
+    @Bean Step processStep(BatchFlow batch,
                            @Qualifier("processReader") JdbcCursorItemReader<BatchItem> reader,
                            @Qualifier("processProcessor") ItemProcessor<BatchItem, BatchItem> processor,
                            JdbcBatchItemWriter<BatchItem> writer) {
-        return new StepBuilder("processStep", repository)
-                .<BatchItem, BatchItem>chunk(2)
-                .transactionManager(transactions)
-                .reader(reader).processor(processor).writer(writer).build();
+        return batch.chunk("processStep", 2, reader, processor, writer);
     }
 
     @Bean @StepScope

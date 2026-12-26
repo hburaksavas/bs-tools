@@ -1,6 +1,6 @@
-# Spring Batch Parallel Starter
+# Spring Batch Framework
 
-Spring Boot **4.1.1**, Spring Batch **6.0.5** ve **Java 17** için annotation tabanlı, anahtar bazında yerel partitioning. Mevcut reader/tasklet ve SQL dosyaları uygulamada kalır; starter seçilen step'leri paralel çalıştırır.
+Spring Boot **4.1.1**, Spring Batch **6.0.5** ve **Java 17** için modüler iş akışları ve anahtar bazında yerel partitioning. Mevcut reader/tasklet ve SQL dosyaları uygulamada kalır; starter seçilen step'leri paralel çalıştırır.
 
 ## Kurulum
 
@@ -24,7 +24,162 @@ Uygulama kendi JDBC sürücüsünü ve DataSource konfigürasyonunu sağlar. Sta
 
 Spring Batch 5.2 metadata tablolarını kullanıyorsanız veritabanınıza uygun `org/springframework/batch/core/migration/6.0/migration-*.sql` script'ini uygulayın ve [Spring Batch 6 geçiş kılavuzunu](https://github.com/spring-projects/spring-batch/wiki/Spring-Batch-6.0-Migration-Guide) izleyin.
 
-## Minimum kullanım
+## Modüller
+
+Mevcut `spring-batch-parallel-starter` koordinatı tüm modülleri getirir. Gereksinime göre yalnızca seçilen modülleri de ekleyebilirsiniz. Örneğin `io.github.hburaksavas:spring-batch-framework-pipeline:0.1.0-SNAPSHOT` çekirdeği geçişli olarak getirir. Modüller Spring Boot otomatik yapılandırmasını ve normal JVM classpath kullanımını hedefler. Java paket adları geriye uyumluluk için korunmuştur.
+
+| Maven artifactId | İşlev |
+| --- | --- |
+| `spring-batch-framework-core` | BatchFlow, SQL kaynakları ve eklenti arayüzleri |
+| `spring-batch-framework-pipeline` | Sıralı job oluşturma |
+| `spring-batch-framework-providers` | Java, metin dosyası ve HTTP anahtar kaynakları |
+| `spring-batch-framework-parallel` | Partition yönetimi, worker havuzu ve restart |
+| `spring-batch-framework-resilience` | Chunk adımları için retry ve skip |
+| `spring-batch-framework-yaml` | SQL job ve step bean’lerinin otomatik kaydı |
+| `spring-batch-framework-notification` | Başarısız job olayları |
+| `spring-batch-framework-monitoring` | Micrometer ölçümleri ve adım özeti |
+
+### Java yapılandırması olmadan SQL job
+
+Aşağıdaki [YAML profili](examples/oracle-demo/src/main/resources/application-yaml.yml) demo uygulamasında hazırdır. Uygulamanızda aynı ayarları `application.yml` içine ekleyin. Job ve step adları uygulama genelinde benzersiz olmalıdır. Aynı job için ayrıca Java bean’i tanımlamayın.
+
+```yaml
+batch:
+  sql-jobs:
+    - name: customerJob
+      partition:
+        context-key: branchCode
+        values-resource: find-branches.sql
+        concurrency: 3
+      steps:
+        - name: prepareStep
+          sql: prepare.sql
+        - name: processStep
+          sql: process.sql
+```
+
+Her adım tek bir DML ifadesi çalıştırır. `partition` tüm adımlara uygulanır. Bu bloğu kaldırırsanız her SQL bir kez çalışır ve parametre almamalıdır. Birden çok job varsa Boot’un başlatacağı işi `spring.batch.job.name` ile seçin. SQL dosyaları ve yapılandırma yalnızca güvenilir uygulama kaynaklarından gelmelidir.
+
+```powershell
+.\mvnw.cmd clean install
+.\mvnw.cmd -f examples/oracle-demo/pom.xml clean package
+java -jar examples/oracle-demo/target/parallel-oracle-demo-0.1.0-SNAPSHOT.jar --spring.profiles.active=h2,yaml
+```
+
+### Akış ve hata politikası
+
+`JobPipeline` mevcut Spring Batch adımlarını sırayla çalıştırır. Boş akış ve yinelenen adım adları reddedilir.
+
+```java
+@Bean
+Job customerJob(JobPipeline jobs, @Qualifier("prepareStep") Step prepare,
+                @Qualifier("processStep") Step process) {
+    return jobs.job("customerJob").then(prepare).then(process).build();
+}
+```
+
+`BatchFlow.chunk` için politikayı adım adıyla seçin. Aşağıdaki örnek geçici veri erişimi hatalarında en fazla iki ek deneme yapar ve en fazla beş geçersiz kaydı atlar. Limitler worker başınadır. İstisna tipini uygulamanızın gerçekten kurtarabileceği hatalarla sınırlayın.
+
+```yaml
+batch:
+  resilience:
+    steps:
+      processStep:
+        retry-limit: 2
+        retry-on: org.springframework.dao.TransientDataAccessException
+        skip-limit: 5
+        skip-on: java.lang.NumberFormatException
+```
+
+Her çift bağımsızdır. Ayar verilmediğinde ek retry veya skip uygulanmaz. SQL tasklet’leri kapsam dışındadır. Özel politikalar için `BatchChunkCustomizer` bean’i ekleyebilirsiniz.
+
+### Partition kaynakları
+
+Annotation’da `provider = "branchSource"`, YAML içinde `partition.provider: branchSource` kullanın. Kaynak olarak `values`, `values-resource` veya `provider` seçeneklerinden yalnızca birini seçin. Statik YAML kodlarını `values: ["001", "002"]` şeklinde tırnak içinde yazın.
+
+```java
+@Bean
+PartitionProvider branchSource() {
+    return PartitionProviders.lines(new ClassPathResource("branches.txt"));
+}
+```
+
+Alternatif olarak `PartitionProviders.http(client, request)` bir Java 17 HttpClient ve HttpRequest alır. HTTP 200 beklenir. Dosya ve HTTP gövdesi UTF-8, satır başına bir anahtar, en fazla 1 MiB ve 10.000 satır olmalıdır. HTTP adresini, kimlik doğrulamayı ve zaman aşımını uygulama belirler. Farklı veri biçimleri için `PartitionProvider` arayüzünü uygulayın. Örneğin `return parameters -> branchService.activeCodes(parameters);` ile job parametrelerine göre liste üretebilirsiniz. Başarıyla kaydedilen liste restart sırasında yeniden kullanılır.
+
+### Bildirimler ve izleme
+
+`BatchFlow`, `JobPipeline` ve YAML ile oluşturulan job’larda her FAILED execution için bir `BatchFailure` Spring olayı yayımlanır. Aşağıdaki dinleyiciyi uygulamanızdaki bir Spring bean’ine ekleyin.
+
+```java
+@EventListener
+public void onFailure(BatchFailure failure) {
+    log.warn("Job {} execution {} failed with {}", failure.job(),
+             failure.executionId(), failure.exceptionTypes());
+}
+```
+
+Varsayılan yayın uygulama içinde senkrondur. Harici teslimat veya kalıcı mesaj kuyruğu sağlamaz. E-posta veya webhook için kendi dinleyicinizi bağlayın. Olay parametre değerleri ve stack trace taşımaz. `batch.notification.enabled=false` ile kapatılır.
+
+Tekil bir MeterRegistry varsa `batch.framework.job.duration` zamanlayıcısı job ve status etiketlerini kullanır. `batch.framework.step.count` sayacı job, step ve kind etiketleriyle okuma, yazma, atlama ve rollback toplamlarını verir. Adım özeti ayrıca loglanır. SQL tasklet’lerinde JDBC satır sayısı chunk sayacına yansımaz. `batch.monitoring.enabled=false` bu eklentiyi kapatır. Mevcut partition metrikleri ayrı çalışır.
+
+## BatchFlow ile hızlı başlangıç
+
+Starter, uygulamanın `JobRepository` ve `PlatformTransactionManager` bean’lerini kullanan bir `BatchFlow` sağlar. Mevcut Spring Batch adımlarınızı da doğrudan `batch.job(...)` içine verebilirsiniz. Paralel çalışacak adımları `@EnablePartitionedSteps` ile seçin.
+
+```java
+import io.github.hburaksavas.batch.parallel.*;
+import java.io.IOException;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.step.Step;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.*;
+
+@Configuration(proxyBeanMethods = false)
+@EnablePartitionedSteps(job = "customerJob", steps = {"prepareStep", "processStep"},
+        contextKey = "branchCode", valuesResource = "find-branches.sql", concurrency = 3)
+class CustomerJobConfig {
+    @Bean Job customerJob(BatchFlow batch, @Qualifier("prepareStep") Step prepare,
+                          @Qualifier("processStep") Step process) {
+        return batch.job("customerJob", prepare, process);
+    }
+
+    @Bean Step prepareStep(BatchFlow batch) throws IOException {
+        return batch.partitionSql("prepareStep", "prepare.sql", "branchCode");
+    }
+
+    @Bean Step processStep(BatchFlow batch) throws IOException {
+        return batch.partitionSql("processStep", "process.sql", "branchCode");
+    }
+}
+```
+
+`partitionSql` SQL dosyasını bean oluşturulurken okur ve her worker için aynı adlı parametreyi execution context’ten bağlar. SQL yalnızca `:branchCode` adlı parametreyi kullanmalıdır. Parametre birden fazla kez geçebilir. Şube filtresinin doğru kurulması uygulamanın sorumluluğundadır. Örneğin `prepare.sql` şöyle olabilir.
+
+```sql
+UPDATE DEMO_BATCH_ITEM SET STATUS = 'READY'
+WHERE BRANCH_CODE = :branchCode AND STATUS = 'NEW'
+```
+
+- Özel iş mantığı veya ek SQL parametreleri için `batch.tasklet("prepareStep", tasklet)` kullanın.
+- Okuma, dönüştürme ve yazma için `batch.chunk("processStep", 100, reader, processor, writer)` kullanın. Durum tutan bileşenleri `@StepScope` ile tanımlayın.
+- Birden fazla veri kaynağı varsa SQL adımının seçtiği veri kaynağıyla transaction manager’ın uyumlu olduğundan emin olun.
+
+### Ortak adım ayarları ve eklentiler
+
+`BatchStepCustomizer` bean’leri Spring’in `@Order` sırasıyla, adım oluşturulurken bir kez çalışır. Örneğin yalnızca işleme adımının başlatma sayısını sınırlayabilirsiniz.
+
+```java
+@Bean
+BatchStepCustomizer processLimit() {
+    return (name, builder) -> {
+        if ("processStep".equals(name)) builder.startLimit(3);
+    };
+}
+```
+
+Her çalıştırmada işlem yapmak için `builder.listener(...)` ile bir Spring Batch dinleyicisi ekleyin. Paylaşılan dinleyiciler eşzamanlı çağrılara uygun olmalıdır. Eklentiler yalnızca `BatchFlow` ile oluşturulan adımlara uygulanır. Partition manager ve elle oluşturulan adımlar kapsam dışındadır.
+
+## Mevcut Spring Batch adımlarını paralelleştirme
 
 ```java
 import io.github.hburaksavas.batch.parallel.EnablePartitionedSteps;
@@ -60,7 +215,7 @@ WHERE ACTIVE = 1
 ORDER BY BRANCH_CODE
 ```
 
-Değerler JDBC `getString` ile alınır. `VARCHAR2` içindeki `001` gibi değerler korunur; NUMBER değerleri string'e çevrilir. Statik alternatif: `valuesResource` yerine `values = {"001", "002", "003"}` kullanın. İki kaynaktan tam biri zorunludur.
+Değerler JDBC `getString` ile alınır. `VARCHAR2` içindeki `001` gibi değerler korunur; NUMBER değerleri string'e çevrilir. Statik alternatif: `valuesResource` yerine `values = {"001", "002", "003"}` kullanın. Özel kaynak için provider seçeneği de kullanılabilir.
 
 ### SQL dosyaları için ortak kök
 
@@ -129,7 +284,7 @@ processStep → [001 | 002 | 003] → tümü başarılı
 - Değer sorgusu ilk seçili step'ten önce bir kez çalışır. Liste job context'ine kaydedilir; sonraki step'ler ve aynı job instance'ın restart'ı aynı snapshot'ı kullanır.
 - Tekrarlanan değerler tekilleştirilir. Null/boş değer, boş liste veya birden fazla kolon hata verir. Sorgu en fazla 10.000 satır döndürebilir; gereksiz tekrarlar için `DISTINCT` kullanın.
 - Partition kimlikleri saklanan listedeki sıradan türetilir. Restart sırasında contextKey değiştirmek reddedilir. Başarısız bir job devam ederken step adlarını veya iş mantığını değiştirmeyin.
-- Bir worker hata verdiğinde diğer partition'lar çalışmaya devam eder; manager hepsini bekler ve başarısız olur. Sonraki step başlamaz. Starter otomatik retry eklemez; mevcut step'in retry ayarları kullanıcıya aittir.
+- Bir worker hata verdiğinde diğer partition'lar çalışmaya devam eder; manager hepsini bekler ve başarısız olur. Sonraki step başlamaz. Retry yalnızca açıkça yapılandırılan chunk adımlarında etkinleşir.
 - Varsayılan Spring Batch restart davranışında tamamlanan partition'lar atlanır. `allowStartIfComplete(true)` gibi mevcut step ayarları korunur ve tekrar çalıştırmaya neden olabilir.
 - Her worker kendi step transaction/chunk ayarlarıyla çalışır. Başka şubelerde commit edilmiş işler geri alınmaz. Başarısız bir partition'da daha önce commit edilmiş chunk'lar da bulunabilir; yeniden çalıştırılabilir SQL tasarımı uygulamanın sorumluluğudur.
 - Restart için aynı identifying JobParameters ve kalıcı JobRepository kullanın. Yeni parametreyle başlatma yeni bir job instance ve yeni değer sorgusu demektir.

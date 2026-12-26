@@ -1,0 +1,16 @@
+batch:
+  sql-jobs:
+    - name: customerJob
+      partition:
+        context-key: branchCode
+        provider: branchSource
+        concurrency: 2
+      steps:
+        - name: copyBranch
+          sql: classpath:copy-branch.sql
+        - name: deleteBranch
+          sql: classpath:delete-branch.sql
+    - name: cleanupJob
+      steps:
+        - name: cleanup
+          sql: classpath:cleanup.sql

@@ -1,0 +1,12 @@
+batch:
+  sql-jobs:
+    - name: customerJob
+      partition:
+        context-key: branchCode
+        values-resource: find-branches.sql
+        concurrency: 3
+      steps:
+        - name: prepareStep
+          sql: prepare.sql
+        - name: processStep
+          sql: process.sql
